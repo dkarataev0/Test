@@ -57,8 +57,11 @@ export async function requireUser(req: Request): Promise<AppUser> {
 
 export async function requireAdmin(req: Request, roles: string[] = ["owner", "admin", "editor", "support"]): Promise<AppUser> {
   const u = await requireUser(req);
-  // В демо-режиме демо-пользователь получает права редактора, чтобы можно было посмотреть админку.
-  if (u.isDemo && isDemo()) return { ...u, isAdmin: true, adminRole: "editor" };
+  // В демо-режиме админку можно только смотреть: демо-ссылка публичная, изменения запрещены.
+  if (u.isDemo && isDemo()) {
+    if (req.method !== "GET") throw new ApiError(403, "В демо-режиме админка доступна только для просмотра");
+    return { ...u, isAdmin: true, adminRole: "editor" };
+  }
   if (!u.adminRole || !roles.includes(u.adminRole)) throw new ApiError(403, "Недостаточно прав");
   return u;
 }

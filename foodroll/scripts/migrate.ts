@@ -3,16 +3,15 @@ import postgres from "postgres";
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 
-export async function migrate(url: string, log = console.log): Promise<void> {
+export async function migrate(url: string, log = console.log, dir = path.resolve(import.meta.dirname, "../db/migrations")): Promise<void> {
   const sql = postgres(url, { max: 1, onnotice: () => {} });
   try {
     await sql`create table if not exists schema_migrations (name text primary key, applied_at timestamptz not null default now())`;
-    const dir = path.resolve(import.meta.dirname, "../db/migrations");
-    const files = (await readdir(dir)).filter((f) => f.endsWith(".sql")).sort();
+    const files = (await readdir(/*turbopackIgnore: true*/ dir)).filter((f) => f.endsWith(".sql")).sort();
     const done = new Set((await sql<{ name: string }[]>`select name from schema_migrations`).map((r) => r.name));
     for (const file of files) {
       if (done.has(file)) continue;
-      const body = await readFile(path.join(dir, file), "utf8");
+      const body = await readFile(/*turbopackIgnore: true*/ path.join(dir, file), "utf8");
       await sql.begin(async (tx) => {
         await tx.unsafe(body);
         await tx`insert into schema_migrations (name) values (${file})`;

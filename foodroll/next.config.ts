@@ -15,6 +15,7 @@ const config: NextConfig = {
   // Для своего (в т.ч. российского) хостинга: NEXT_OUTPUT=standalone npm run build → node .next/standalone/server.js
   output: process.env.NEXT_OUTPUT === "standalone" ? "standalone" : undefined,
   poweredByHeader: false,
+  outputFileTracingIncludes: { "/api/setup": ["./db/migrations/*.sql"] },
   images: { formats: ["image/avif", "image/webp"] },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
