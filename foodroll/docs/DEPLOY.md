@@ -5,13 +5,11 @@
 ## 1. Supabase (PostgreSQL + Storage)
 
 1. Создайте проект. Регион выбирайте с учётом требований к персональным данным (см. ARCHITECTURE.md, раздел 8).
-2. Project Settings → Database → Connection string → **Transaction pooler** (порт 6543). Это `DATABASE_URL`. Драйвер работает с `prepare: false`, поэтому пулер подходит.
-3. Примените схему и справочники с локальной машины:
-   ```bash
-   export DATABASE_URL='postgres://postgres.xxxx:PASSWORD@aws-0-...pooler.supabase.com:6543/postgres'
-   npm run db:migrate
-   npm run db:seed            # без --demo-prices: на продакшене демо-цены не нужны
-   ```
+2. Project Settings → Database → Connection string → **Session pooler** (порт **5432**). Это `DATABASE_URL`. Transaction pooler (6543) не подходит: параллельные запросы через него зависают (проверено). Пул в приложении маленький: `DB_POOL_MAX=3`.
+3. Примените схему и справочники. Два способа:
+   - с локальной машины: `DATABASE_URL=... npm run db:migrate && npm run db:seed` (без `--demo-prices`: на продакшене демо-цены не нужны);
+   - с сервера, если прямого доступа к базе нет: задайте `SETUP_SECRET`, задеплойте и выполните
+     `curl -X POST -H "Authorization: Bearer $SETUP_SECRET" https://<адрес>/api/setup`. Демо-цены загрузятся, только если включён `DEMO_MODE`. После настройки `SETUP_SECRET` можно удалить.
 4. RLS включён на всех таблицах без политик: через anon/publishable-ключ Supabase данные недоступны. Приложение ходит в базу только с сервера.
 5. Фото рецептов (необязательно): Storage → New bucket `recipe-images`, **public**. Ключ `service_role` (Project Settings → API) кладите только в переменные Vercel, никогда в код.
 

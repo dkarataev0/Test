@@ -5,7 +5,7 @@ import { env } from "./env";
 type Sql = postgres.Sql<Record<string, never>>;
 const g = globalThis as unknown as { __foodrollSql?: Sql };
 
-/** Один пул на процесс. prepare:false — совместимо с Supabase pooler (transaction mode). */
+/** Один пул на процесс. prepare:false. Для Supabase используйте session pooler (порт 5432): в transaction mode параллельные запросы зависают. */
 export function db(): Sql {
   if (!g.__foodrollSql) {
     g.__foodrollSql = postgres(env().DATABASE_URL, {
