@@ -16,14 +16,7 @@ const config: NextConfig = {
   output: process.env.NEXT_OUTPUT === "standalone" ? "standalone" : undefined,
   poweredByHeader: false,
   outputFileTracingIncludes: { "/api/setup": ["./db/migrations/*.sql"] },
-  images: {
-    formats: ["image/avif", "image/webp"],
-    // Источники фото со свободными лицензиями (используются при подготовке каталога)
-    remotePatterns: [
-      { protocol: "https", hostname: "upload.wikimedia.org", pathname: "/wikipedia/commons/**" },
-      { protocol: "https", hostname: "live.staticflickr.com" },
-    ],
-  },
+  images: { formats: ["image/avif", "image/webp"] },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
