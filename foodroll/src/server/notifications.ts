@@ -10,12 +10,12 @@ import { userContext } from "./repo/context";
  * Ежедневная идея блюда — только пользователям, которые включили её сами и разрешили боту писать.
  * Время сравнивается в часовом поясе пользователя; не чаще одного раза в сутки.
  */
-export async function runDailyNotifications(now = new Date()): Promise<{ sent: number; failed: number; skipped: number }> {
+export async function runDailyNotifications(now = new Date(), anyHour = false): Promise<{ sent: number; failed: number; skipped: number }> {
   const sql = db();
   const users = await sql<{ id: number; telegram_id: number }[]>`
     select u.id, u.telegram_id from users u join user_settings s on s.user_id = u.id
     where s.notify_daily_idea and s.bot_can_write and u.deleted_at is null and not u.is_blocked
-      and (s.notify_daily_time is null or extract(hour from (${now}::timestamptz at time zone s.timezone)) = extract(hour from s.notify_daily_time))
+      and (${anyHour} or s.notify_daily_time is null or extract(hour from (${now}::timestamptz at time zone s.timezone)) = extract(hour from s.notify_daily_time))
       and not exists (select 1 from notifications n where n.user_id = u.id and n.kind = 'daily_idea' and n.send_after > ${now}::timestamptz - interval '20 hours')
     limit 500`;
   const c = await catalog();

@@ -9,6 +9,8 @@ const schema = z.object({
   APP_URL: z.string().optional().default("http://localhost:3000"),
   CRON_SECRET: z.string().optional().default(""),
   ADMIN_TELEGRAM_IDS: z.string().optional().default(""),
+  // hourly — cron раз в час, уведомление в выбранный пользователем час; daily — cron раз в сутки (Vercel Hobby), время не выбирается
+  NOTIFY_SCHEDULE: z.enum(["hourly", "daily"]).optional().default("hourly"),
   DEMO_MODE: z.enum(["true", "false"]).optional().default("false"),
   INIT_DATA_MAX_AGE_SECONDS: z.coerce.number().int().positive().optional().default(86400),
   OPENAI_API_KEY: z.string().optional().default(""),

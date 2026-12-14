@@ -37,12 +37,14 @@
    | `CRON_SECRET` | `openssl rand -hex 32` |
    | `ADMIN_TELEGRAM_IDS` | ваш id |
    | `DEMO_MODE` | не задавайте (или `false`) |
+| `NOTIFY_SCHEDULE` | `daily` (Hobby) или `hourly` |
+| `SETUP_SECRET` | `openssl rand -hex 32`; для первичной настройки базы через `POST /api/setup`, потом можно удалить |
    | `OPENAI_API_KEY`, `AI_MONTHLY_BUDGET_USD` | по желанию |
    | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | по желанию, для фото |
    | `VKUSVILL_MCP_URL`, `VKUSVILL_MCP_TOKEN` | после получения доступа от ВкусВилла |
 
 3. Deploy.
-4. **Cron.** В `vercel.json` задан ежечасный вызов `/api/cron/notify`: напоминание приходит в час, выбранный пользователем, по его часовому поясу. На тарифе Hobby Vercel разрешает cron не чаще раза в сутки, и деплой с ежечасным расписанием будет отклонён. Варианты: тариф Pro; или поменять расписание на суточное (тогда напоминания получат только те, чей выбранный час совпадёт); или внешний планировщик, который раз в час делает `GET /api/cron/notify` с заголовком `Authorization: Bearer <CRON_SECRET>`.
+4. **Cron.** `vercel.json` вызывает `/api/cron/notify` раз в сутки в 14:00 UTC (17:00 МСК): на тарифе Hobby чаще нельзя. Поэтому `NOTIFY_SCHEDULE=daily`, и выбор времени в профиле скрыт. На тарифе Pro (или с внешним планировщиком) поставьте расписание `0 * * * *` и `NOTIFY_SCHEDULE=hourly`: тогда пользователь сам выбирает час.
 
 ## 4. Вебхук и команды
 

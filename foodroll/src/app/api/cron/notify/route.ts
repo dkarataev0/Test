@@ -10,5 +10,5 @@ export async function GET(req: Request): Promise<Response> {
   if (!env().CRON_SECRET || got.length !== expected.length || !timingSafeEqual(Buffer.from(got), Buffer.from(expected))) {
     return NextResponse.json({ error: "forbidden" }, { status: 403 });
   }
-  return NextResponse.json(await runDailyNotifications());
+  return NextResponse.json(await runDailyNotifications(new Date(), env().NOTIFY_SCHEDULE === "daily"));
 }

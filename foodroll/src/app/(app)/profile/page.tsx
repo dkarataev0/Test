@@ -89,7 +89,8 @@ export default function ProfilePage() {
       <SectionTitle>Уведомления</SectionTitle>
       <Card className="divide-y divide-line px-4">
         <Switch checked={s.notifyDailyIdea} onChange={(v) => void enableNotify("notifyDailyIdea", v)} label="Идея блюда на день" hint="Раз в день от бота" />
-        {s.notifyDailyIdea && (
+        {s.notifyDailyIdea && !me.notifyTimeSelectable && <p className="py-3 text-sm text-ink-soft">Приходит раз в день, около 17:00 по Москве</p>}
+        {s.notifyDailyIdea && me.notifyTimeSelectable && (
           <label className="flex items-center justify-between py-3 text-[15px]">Время
             <input type="time" value={s.notifyDailyTime ?? "17:00"} onChange={(e) => save.mutate({ notifyDailyTime: e.target.value })} className="rounded-xl border border-line bg-surface px-2 py-1" />
           </label>

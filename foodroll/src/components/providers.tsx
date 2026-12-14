@@ -14,6 +14,7 @@ export interface Me {
   family: { id: number; name: string; members: number } | null;
   cooking: { id: number; recipeId: number; slug: string; servings: number; currentStep: number } | null;
   demo: boolean;
+  notifyTimeSelectable: boolean;
 }
 
 export function makeQueryClient() {
