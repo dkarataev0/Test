@@ -697,5 +697,6 @@ import { RECIPES_MAINS } from "./recipes-3";
 import { RECIPES_SALADS_SNACKS } from "./recipes-4";
 import { RECIPES_SWEET_DRINKS } from "./recipes-5";
 import { RECIPES_SIDES_SAUCES_KIDS } from "./recipes-6";
+import { RECIPES_LUNCH } from "./recipes-7";
 
-export const RECIPES: RecipeSeed[] = [...BASE_RECIPES, ...RECIPES_BREAKFAST_SOUPS, ...RECIPES_MAINS, ...RECIPES_SALADS_SNACKS, ...RECIPES_SWEET_DRINKS, ...RECIPES_SIDES_SAUCES_KIDS];
+export const RECIPES: RecipeSeed[] = [...BASE_RECIPES, ...RECIPES_BREAKFAST_SOUPS, ...RECIPES_MAINS, ...RECIPES_SALADS_SNACKS, ...RECIPES_SWEET_DRINKS, ...RECIPES_SIDES_SAUCES_KIDS, ...RECIPES_LUNCH];
