@@ -29,9 +29,9 @@
    |---|---|
    | `DATABASE_URL` | строка пулера Supabase |
    | `TELEGRAM_BOT_TOKEN` | токен BotFather |
-   | `TELEGRAM_BOT_USERNAME` | username бота без `@` |
-   | `TELEGRAM_WEBHOOK_SECRET` | `openssl rand -hex 32` |
-   | `APP_URL` | `https://<проект>.vercel.app` |
+   | `TELEGRAM_BOT_USERNAME` | не обязательно: берётся из `getMe` |
+   | `TELEGRAM_WEBHOOK_SECRET` | не обязательно: по умолчанию выводится из токена (HMAC) |
+   | `APP_URL` | не обязательно на Vercel: берётся адрес продакшена |
    | `CRON_SECRET` | `openssl rand -hex 32` |
    | `ADMIN_TELEGRAM_IDS` | ваш id |
    | `DEMO_MODE` | не задавайте (или `false`) |
@@ -45,6 +45,8 @@
 4. **Cron.** `vercel.json` вызывает `/api/cron/notify` раз в сутки в 14:00 UTC (17:00 МСК): на тарифе Hobby чаще нельзя. Поэтому `NOTIFY_SCHEDULE=daily`, и выбор времени в профиле скрыт. На тарифе Pro (или с внешним планировщиком) поставьте расписание `0 * * * *` и `NOTIFY_SCHEDULE=hourly`: тогда пользователь сам выбирает час.
 
 ## 4. Вебхук и команды
+
+Проще всего: `curl -X POST -H "Authorization: Bearer $SETUP_SECRET" https://<адрес>/api/setup` — при заданном `TELEGRAM_BOT_TOKEN` эндпоинт сам вызовет `setWebhook`, `setMyCommands` и `setChatMenuButton` (только на продакшене). Либо скриптом с локальной машины:
 
 ```bash
 TELEGRAM_BOT_TOKEN=... TELEGRAM_WEBHOOK_SECRET=... APP_URL=https://<проект>.vercel.app npm run bot:webhook

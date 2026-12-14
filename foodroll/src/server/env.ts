@@ -1,3 +1,4 @@
+import { createHmac } from "node:crypto";
 import "server-only";
 import { z } from "zod";
 
@@ -33,10 +34,20 @@ export function env(): Env {
   if (parsed.data.DEMO_MODE === "true" && process.env.VERCEL_ENV === "production") {
     throw new Error("DEMO_MODE нельзя включать в production");
   }
+  // На Vercel адрес продакшена известен из системной переменной — APP_URL можно не задавать
+  if (!process.env.APP_URL && process.env.VERCEL_PROJECT_PRODUCTION_URL) parsed.data.APP_URL = `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`;
   cached = parsed.data;
   return cached;
 }
 
 export const isDemo = (): boolean => env().DEMO_MODE === "true";
+
+/** Секрет вебхука: TELEGRAM_WEBHOOK_SECRET или, если не задан, HMAC от токена бота — чтобы не настраивать отдельно. */
+export function webhookSecret(): string {
+  const e = env();
+  if (e.TELEGRAM_WEBHOOK_SECRET) return e.TELEGRAM_WEBHOOK_SECRET;
+  if (!e.TELEGRAM_BOT_TOKEN) return "";
+  return createHmac("sha256", e.TELEGRAM_BOT_TOKEN).update("foodroll-webhook").digest("hex");
+}
 export const adminTelegramIds = (): Set<number> =>
   new Set(env().ADMIN_TELEGRAM_IDS.split(",").map((s) => Number(s.trim())).filter((n) => Number.isSafeInteger(n) && n > 0));
