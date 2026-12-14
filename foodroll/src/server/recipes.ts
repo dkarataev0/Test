@@ -1,6 +1,6 @@
 import "server-only";
 import { db } from "./db";
-import { catalog, toCandidate, toCard, type CatalogRecipe, type RecipeCard } from "./catalog";
+import { catalog, toCandidate, toCard, type CatalogRecipe, type CoverCredit, type RecipeCard } from "./catalog";
 import { pantryMap, userContext } from "./repo/context";
 import { computeCost, type CostSummary } from "@/domain/cost";
 import { computeNutrition, type NutritionResult } from "@/domain/nutrition";
@@ -24,7 +24,8 @@ export interface RecipeDetail extends RecipeCard {
   cost: Omit<CostSummary, "lines">;
   nutrition: NutritionResult;
   isFavorite: boolean;
-  allergenWarning: string[];          // аллергены рецепта, совпадающие с профилем (если открыли вручную)
+  allergenWarning: string[];
+  coverCredit: CoverCredit | null;          // аллергены рецепта, совпадающие с профилем (если открыли вручную)
 }
 
 export async function recipeDetail(slug: string, userId: number, servingsReq?: number): Promise<RecipeDetail> {
@@ -61,6 +62,7 @@ export async function recipeDetail(slug: string, userId: number, servingsReq?: n
     steps: steps.map((s) => ({ position: s.position, text: s.text, timerSeconds: s.timer_seconds, temperatureC: s.temperature_c })),
     cost: costRest, nutrition, isFavorite: fav.length > 0,
     allergenWarning: r.allergens.filter((a) => userAllergens.includes(a)),
+    coverCredit: r.coverCredit,
   };
 }
 

@@ -15,6 +15,7 @@ export interface RecipeDetail extends Card {
   nutrition: { perPortion: { kcal: number; protein: number; fat: number; carbs: number }; total: { kcal: number }; coverage: number; isComplete: boolean };
   isFavorite: boolean;
   allergenWarning: string[];
+  coverCredit: { author: string | null; license: string; licenseUrl: string | null; sourceUrl: string | null } | null;
 }
 
 export interface ShoppingItem { id: number; ingredientId: number | null; name: string; amount: number | null; unit: string | null; shopCategory: string; isChecked: boolean; sourceRecipeIds: number[]; version: number }

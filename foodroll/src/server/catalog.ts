@@ -43,6 +43,7 @@ export interface CatalogRecipe {
   isAiGenerated: boolean;
   source: string;
   coverPath: string | null;
+  coverCredit: CoverCredit | null;
   ingredients: CatalogIngredient[];
   kcalPerPortion: number | null;
   nutritionComplete: boolean;
@@ -80,7 +81,7 @@ async function load(): Promise<Cache> {
     sql<{ recipe_id: number; equipment_code: string }[]>`select recipe_id, equipment_code from recipe_equipment`,
     bestPrices(),
     sql<{ term: string; synonym: string }[]>`select term, synonym from search_synonyms`,
-    sql<{ recipe_id: number; storage_path: string }[]>`select distinct on (recipe_id) recipe_id, storage_path from recipe_images order by recipe_id, is_cover desc, id`,
+    sql<{ recipe_id: number; storage_path: string; license: string; author: string | null; source_url: string | null; license_url: string | null }[]>`select distinct on (recipe_id) recipe_id, storage_path, license, author, source_url, license_url from recipe_images order by recipe_id, is_cover desc, id`,
   ]);
 
   const ingByRecipe = new Map<number, CatalogIngredient[]>();
@@ -102,6 +103,7 @@ async function load(): Promise<Cache> {
   const algMap = group(allergens, (r) => r.allergen_code);
   const eqMap = group(equipment, (r) => r.equipment_code);
   const coverMap = new Map(covers.map((c) => [c.recipe_id, c.storage_path]));
+  const creditMap = new Map(covers.map((c) => [c.recipe_id, { author: c.author, license: c.license, licenseUrl: c.license_url, sourceUrl: c.source_url }]));
 
   const list: CatalogRecipe[] = recipes.map((r) => {
     const ingredients = ingByRecipe.get(r.id) ?? [];
@@ -115,7 +117,7 @@ async function load(): Promise<Cache> {
     return {
       id: r.id, slug: r.slug, title: r.title, description: r.description, category: r.category_code, cuisine: r.cuisine, difficulty: r.difficulty,
       activeMinutes: r.active_minutes, totalMinutes: r.total_minutes, baseServings: r.base_servings, tags: r.tags, isAiGenerated: r.is_ai_generated, source: r.source,
-      allergens: algMap.get(r.id) ?? [], equipment: eqMap.get(r.id) ?? [], coverPath: coverMap.get(r.id) ?? null, ingredients,
+      allergens: algMap.get(r.id) ?? [], equipment: eqMap.get(r.id) ?? [], coverPath: coverMap.get(r.id) ?? null, coverCredit: creditMap.get(r.id) ?? null, ingredients,
       kcalPerPortion: nutrition.coverage >= 0.8 ? nutrition.perPortion.kcal : null, nutritionComplete: nutrition.isComplete,
       costPerPortion: cost.perPortion, costComplete: cost.isComplete, hasDemoPrices: cost.hasDemoPrices,
     };
@@ -150,6 +152,8 @@ export function toCandidate(r: CatalogRecipe): Candidate {
     costPerPortion: r.costPerPortion, tags: r.tags,
   };
 }
+
+export interface CoverCredit { author: string | null; license: string; licenseUrl: string | null; sourceUrl: string | null }
 
 export interface RecipeCard {
   id: number; slug: string; title: string; description: string; category: string; totalMinutes: number; difficulty: number; baseServings: number;

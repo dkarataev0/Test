@@ -5,6 +5,7 @@ import path from "node:path";
 import { INGREDIENTS, NUTRITION_SOURCE } from "../db/seed/ingredients";
 import { RECIPES, RECIPE_SOURCE } from "../db/seed/recipes";
 import { DEMO_PRICES, DEMO_PRICE_DATE, DEMO_PRICE_SOURCE } from "../db/seed/demo-prices";
+import { RECIPE_PHOTOS } from "../db/seed/photos";
 import { ALLERGENS, CATEGORIES, EQUIPMENT } from "../src/domain/categories";
 import { normalize } from "../src/domain/search";
 
@@ -97,6 +98,16 @@ export async function seed(url: string, opts: { demoPrices: boolean }, log = con
       await tx`delete from recipe_allergens`;
       await tx`insert into recipe_allergens (recipe_id, allergen_code)
         select distinct ri.recipe_id, ia.allergen_code from recipe_ingredients ri join ingredient_allergens ia on ia.ingredient_id = ri.ingredient_id`;
+
+      // Фото рецептов: файлы в public/recipes, лицензии свободные, атрибуция обязательна
+      for (const ph of RECIPE_PHOTOS) {
+        const [rec] = await tx<{ id: number }[]>`select id from recipes where slug = ${ph.slug}`;
+        if (!rec) continue;
+        const pathOnSite = `/recipes/${ph.slug}.webp`;
+        await tx`delete from recipe_images where recipe_id = ${rec.id} and storage_path = ${pathOnSite}`;
+        await tx`insert into recipe_images (recipe_id, storage_path, is_cover, license, author, source_url, license_url, width, height)
+          values (${rec.id}, ${pathOnSite}, true, ${ph.license}, ${ph.author}, ${ph.sourceUrl}, ${ph.licenseUrl}, ${ph.width}, ${ph.height})`;
+      }
 
       for (const [term, syn] of SYNONYMS) await tx`insert into search_synonyms (term, synonym) values (${term}, ${syn}) on conflict do nothing`;
 

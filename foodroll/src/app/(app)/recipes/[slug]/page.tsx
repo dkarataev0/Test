@@ -12,7 +12,7 @@ import { Sheet } from "@/components/ui/sheet";
 import { useToast } from "@/components/ui/toast";
 import { ALLERGENS, EQUIPMENT, categoryTitle } from "@/domain/categories";
 import { get, post, track } from "@/lib/api";
-import { haptic, shareToTelegram } from "@/lib/telegram";
+import { haptic, openExternal, shareToTelegram } from "@/lib/telegram";
 import { cn, minutes, rub } from "@/lib/utils";
 import type { RecipeDetail } from "@/lib/types";
 
@@ -68,6 +68,17 @@ export default function RecipePage({ params }: { params: Promise<{ slug: string 
         <div className="absolute left-3 top-[calc(var(--safe-top)+12px)]"><BackLink fallback="/recipes" /></div>
         {!r.coverPath && <span className="absolute bottom-2 right-3 rounded-full bg-black/35 px-2 py-0.5 text-[11px] text-white">иллюстрация</span>}
       </div>
+      {r.coverCredit && (
+        <p className="px-4 pt-1.5 text-[11px] leading-snug text-ink-soft">
+          Фото: {r.coverCredit.sourceUrl
+            ? <button className="underline" onClick={() => openExternal(r.coverCredit!.sourceUrl!)}>{r.coverCredit.author || "автор"}</button>
+            : r.coverCredit.author || "автор"}
+          {" · "}{r.coverCredit.licenseUrl
+            ? <button className="underline" onClick={() => openExternal(r.coverCredit!.licenseUrl!)}>{r.coverCredit.license}</button>
+            : r.coverCredit.license}
+          {r.coverCredit.sourceUrl?.includes("wikimedia.org") && " · Wikimedia Commons"}
+        </p>
+      )}
       <div className="px-4">
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <Badge>{categoryTitle(r.category)}</Badge>
