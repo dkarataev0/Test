@@ -5,33 +5,11 @@
  */
 export const RECIPE_SOURCE = "Редакция FoodRoll (классический домашний рецепт)";
 
-type U = "g" | "kg" | "ml" | "l" | "pcs" | "tsp" | "tbsp" | "cup" | "pinch" | "to_taste";
-type Ing = [name: string, amount: number | null, unit: U, opts?: { opt?: boolean; note?: string; group?: string }];
-type Step = string | [string, { min?: number; temp?: number }];
+import { PEPPER, SALT, type RecipeSeed } from "./recipe-types";
+export type { RecipeSeed } from "./recipe-types";
 
-export interface RecipeSeed {
-  slug: string;
-  title: string;
-  category: "breakfast" | "lunch" | "dinner" | "salads" | "soups" | "snacks" | "desserts" | "baking" | "drinks" | "sides" | "sauces" | "kids";
-  description: string;
-  cuisine: string;
-  difficulty: 1 | 2 | 3;
-  active: number;
-  total: number;
-  servings: number;
-  equipment: ("stove" | "oven" | "microwave" | "multicooker" | "airfryer" | "grill" | "blender")[];
-  tags: string[];
-  ing: Ing[];
-  steps: Step[];
-  tips?: string;
-  storage?: string;
-  serving?: string;
-}
 
-const SALT: Ing = ["Соль", null, "to_taste"];
-const PEPPER: Ing = ["Перец чёрный молотый", null, "to_taste"];
-
-export const RECIPES: RecipeSeed[] = [
+const BASE_RECIPES: RecipeSeed[] = [
   // ───────────── Завтрак ─────────────
   {
     slug: "syrniki", title: "Сырники из творога", category: "breakfast", cuisine: "русская",
@@ -713,3 +691,11 @@ export const RECIPES: RecipeSeed[] = [
     serving: "Со сметаной или сметанно-чесночным соусом.",
   },
 ];
+
+import { RECIPES_BREAKFAST_SOUPS } from "./recipes-2";
+import { RECIPES_MAINS } from "./recipes-3";
+import { RECIPES_SALADS_SNACKS } from "./recipes-4";
+import { RECIPES_SWEET_DRINKS } from "./recipes-5";
+import { RECIPES_SIDES_SAUCES_KIDS } from "./recipes-6";
+
+export const RECIPES: RecipeSeed[] = [...BASE_RECIPES, ...RECIPES_BREAKFAST_SOUPS, ...RECIPES_MAINS, ...RECIPES_SALADS_SNACKS, ...RECIPES_SWEET_DRINKS, ...RECIPES_SIDES_SAUCES_KIDS];
