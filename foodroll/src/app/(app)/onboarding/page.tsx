@@ -1,0 +1,43 @@
+"use client";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMe } from "@/components/providers";
+import { PreferencesForm, type Prefs } from "@/components/preferences-form";
+import { Button } from "@/components/ui/button";
+import { useToast } from "@/components/ui/toast";
+import { post } from "@/lib/api";
+import { haptic } from "@/lib/telegram";
+
+const TITLES = ["Знакомство", "Ограничения", "Привычки"];
+
+export default function Onboarding() {
+  const me = useMe();
+  const router = useRouter();
+  const qc = useQueryClient();
+  const toast = useToast();
+  const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [prefs, setPrefs] = useState<Prefs>(me.preferences);
+  const save = useMutation({
+    mutationFn: (p: Prefs) => post("/me/onboarding", p),
+    onSuccess: async () => { haptic.success(); await qc.invalidateQueries({ queryKey: ["me"] }); router.replace("/"); },
+    onError: (e) => toast.error(e),
+  });
+  return (
+    <div className="flex min-h-dvh flex-col pt-safe px-4">
+      <div className="flex items-center justify-between pt-4">
+        <div className="flex gap-1.5" aria-label={`Шаг ${step} из 3`}>{[1, 2, 3].map((n) => <span key={n} className={`h-1.5 w-8 rounded-full ${n <= step ? "bg-olive" : "bg-line"}`} />)}</div>
+        <button className="text-sm text-ink-soft" onClick={() => save.mutate(prefs)}>Пропустить</button>
+      </div>
+      <h1 className="mt-6 font-[family-name:var(--font-display)] text-[28px] leading-tight">{step === 1 ? "Привет! Подберём блюда под вас" : TITLES[step - 1]}</h1>
+      <p className="mt-1 text-sm text-ink-soft">Все вопросы необязательные — займёт меньше минуты.</p>
+      <div className="flex-1 pb-6"><PreferencesForm value={prefs} onChange={setPrefs} steps={step} /></div>
+      <div className="sticky bottom-0 grid grid-cols-[auto_1fr] gap-2 bg-milk py-3 pb-[calc(var(--safe-bottom)+12px)]">
+        <Button variant="outline" size="lg" disabled={step === 1} onClick={() => setStep((step - 1) as 1 | 2)}>Назад</Button>
+        {step < 3
+          ? <Button size="lg" onClick={() => { haptic.tap(); setStep((step + 1) as 2 | 3); }}>Дальше</Button>
+          : <Button size="lg" loading={save.isPending} onClick={() => save.mutate(prefs)}>Готово</Button>}
+      </div>
+    </div>
+  );
+}

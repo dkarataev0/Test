@@ -1,0 +1,40 @@
+import "server-only";
+import { z } from "zod";
+
+const schema = z.object({
+  DATABASE_URL: z.string().min(1),
+  TELEGRAM_BOT_TOKEN: z.string().optional().default(""),
+  TELEGRAM_WEBHOOK_SECRET: z.string().optional().default(""),
+  TELEGRAM_BOT_USERNAME: z.string().optional().default(""),
+  APP_URL: z.string().optional().default("http://localhost:3000"),
+  CRON_SECRET: z.string().optional().default(""),
+  ADMIN_TELEGRAM_IDS: z.string().optional().default(""),
+  DEMO_MODE: z.enum(["true", "false"]).optional().default("false"),
+  INIT_DATA_MAX_AGE_SECONDS: z.coerce.number().int().positive().optional().default(86400),
+  OPENAI_API_KEY: z.string().optional().default(""),
+  OPENAI_MODEL: z.string().optional().default("gpt-4o-mini"),
+  AI_MONTHLY_BUDGET_USD: z.coerce.number().nonnegative().optional().default(20),
+  SUPABASE_URL: z.string().optional().default(""),
+  SUPABASE_SERVICE_ROLE_KEY: z.string().optional().default(""),
+  STORAGE_BUCKET: z.string().optional().default("recipe-images"),
+  VKUSVILL_MCP_URL: z.string().optional().default(""),
+  VKUSVILL_MCP_TOKEN: z.string().optional().default(""),
+});
+
+export type Env = z.infer<typeof schema>;
+let cached: Env | null = null;
+
+export function env(): Env {
+  if (cached) return cached;
+  const parsed = schema.safeParse(process.env);
+  if (!parsed.success) throw new Error(`Неверная конфигурация окружения: ${parsed.error.issues.map((i) => i.path.join(".")).join(", ")}`);
+  if (parsed.data.DEMO_MODE === "true" && process.env.VERCEL_ENV === "production") {
+    throw new Error("DEMO_MODE нельзя включать в production");
+  }
+  cached = parsed.data;
+  return cached;
+}
+
+export const isDemo = (): boolean => env().DEMO_MODE === "true";
+export const adminTelegramIds = (): Set<number> =>
+  new Set(env().ADMIN_TELEGRAM_IDS.split(",").map((s) => Number(s.trim())).filter((n) => Number.isSafeInteger(n) && n > 0));

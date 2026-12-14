@@ -1,0 +1,66 @@
+@import "tailwindcss";
+
+/* Гастрономический минимализм: молочный фон, оливковый акцент, графитовый текст, терракотовые акценты. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-milk: #faf6ef;
+  --color-cream: #f3ecdf;
+  --color-surface: #ffffff;
+  --color-line: #e7dfd0;
+  --color-ink: #2a2a27;
+  --color-ink-soft: #6b675e;
+  --color-olive: #5d6b2c;
+  --color-olive-soft: #e7ebd6;
+  --color-olive-ink: #ffffff;
+  --color-terra: #c2613a;
+  --color-terra-soft: #f6e2d8;
+  --color-warn: #a15c07;
+  --color-warn-soft: #fbefd9;
+  --color-danger: #b3261e;
+  --radius-card: 1.25rem;
+  --font-sans: ui-sans-serif, -apple-system, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: ui-serif, "New York", "Iowan Old Style", Georgia, "Times New Roman", serif;
+}
+
+.dark {
+  --color-milk: #161512;
+  --color-cream: #1f1d19;
+  --color-surface: #24221d;
+  --color-line: #36332c;
+  --color-ink: #efe9de;
+  --color-ink-soft: #a9a294;
+  --color-olive: #a9ba6c;
+  --color-olive-soft: #2f3520;
+  --color-olive-ink: #161512;
+  --color-terra: #e2835b;
+  --color-terra-soft: #3a261d;
+  --color-warn: #f0b35a;
+  --color-warn-soft: #3a2c14;
+  --color-danger: #f2b8b5;
+}
+
+:root {
+  --safe-top: max(env(safe-area-inset-top), var(--tg-safe-area-inset-top, 0px));
+  --safe-bottom: max(env(safe-area-inset-bottom), var(--tg-safe-area-inset-bottom, 0px));
+  --content-safe-top: var(--tg-content-safe-area-inset-top, 0px);
+  color-scheme: light;
+}
+.dark { color-scheme: dark; }
+
+html, body { background: var(--color-milk); color: var(--color-ink); }
+body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; overscroll-behavior-y: none; }
+
+.pt-safe { padding-top: calc(var(--safe-top) + var(--content-safe-top)); }
+.pb-safe { padding-bottom: var(--safe-bottom); }
+.scrollbar-none { scrollbar-width: none; }
+.scrollbar-none::-webkit-scrollbar { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+@keyframes rise { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
+.animate-rise { animation: rise .28s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes spin-slow { to { transform: rotate(360deg) } }
+.animate-roll { animation: spin-slow .6s cubic-bezier(.3,.7,.4,1); }
