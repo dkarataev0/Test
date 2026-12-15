@@ -9,7 +9,7 @@ import { categoryTitle } from "@/domain/categories";
 export interface Card {
   id: number; slug: string; title: string; description: string; category: string; totalMinutes: number; difficulty: number; baseServings: number;
   tags: string[]; allergens: string[]; kcalPerPortion: number | null; costPerPortion: number | null; costComplete: boolean; hasDemoPrices: boolean;
-  isAiGenerated: boolean; coverPath: string | null; ingredientCount: number; pantryMatch?: number;
+  isAiGenerated: boolean; coverPath: string | null; coverIsAi: boolean; ingredientCount: number; pantryMatch?: number;
 }
 
 export function CostLabel({ c, perPortion = true }: { c: Pick<Card, "costPerPortion" | "costComplete" | "hasDemoPrices">; perPortion?: boolean }) {

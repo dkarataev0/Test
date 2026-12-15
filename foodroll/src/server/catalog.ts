@@ -1,3 +1,4 @@
+import { AI_ILLUSTRATION_LICENSE } from "@/domain/images";
 import "server-only";
 import { db } from "./db";
 import { computeCost, type PriceEstimate } from "@/domain/cost";
@@ -158,13 +159,14 @@ export interface CoverCredit { author: string | null; license: string; licenseUr
 export interface RecipeCard {
   id: number; slug: string; title: string; description: string; category: string; totalMinutes: number; difficulty: number; baseServings: number;
   tags: string[]; allergens: string[]; kcalPerPortion: number | null; costPerPortion: number | null; costComplete: boolean; hasDemoPrices: boolean;
-  isAiGenerated: boolean; coverPath: string | null; ingredientCount: number;
+  isAiGenerated: boolean; coverPath: string | null; coverIsAi: boolean; ingredientCount: number;
 }
 export function toCard(r: CatalogRecipe): RecipeCard {
   return {
     id: r.id, slug: r.slug, title: r.title, description: r.description, category: r.category, totalMinutes: r.totalMinutes, difficulty: r.difficulty,
     baseServings: r.baseServings, tags: r.tags, allergens: r.allergens, kcalPerPortion: r.kcalPerPortion, costPerPortion: r.costPerPortion,
     costComplete: r.costComplete, hasDemoPrices: r.hasDemoPrices, isAiGenerated: r.isAiGenerated, coverPath: r.coverPath,
+    coverIsAi: r.coverCredit?.license === AI_ILLUSTRATION_LICENSE,
     ingredientCount: r.ingredients.filter((i) => !i.isStaple).length,
   };
 }

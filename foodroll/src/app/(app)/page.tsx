@@ -113,7 +113,10 @@ export default function Home() {
 
       {card && (
         <Card className={cn("mt-5 overflow-hidden", rolling ? "opacity-60" : "animate-rise")} key={card.id}>
-          <FoodArt category={card.category} cover={card.coverPath} className="h-44 w-full" />
+          <div className="relative">
+            <FoodArt category={card.category} cover={card.coverPath} className="h-44 w-full" />
+            {card.coverIsAi && <span className="absolute bottom-2 right-3 rounded-full bg-black/35 px-2 py-0.5 text-[11px] text-white">иллюстрация (ИИ)</span>}
+          </div>
           <div className="p-4">
             <div className="flex items-start justify-between gap-2">
               <h2 className="text-xl font-semibold leading-snug">{card.title}</h2>

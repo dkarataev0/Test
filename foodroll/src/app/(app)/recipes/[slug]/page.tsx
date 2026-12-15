@@ -1,4 +1,5 @@
 "use client";
+import { AI_ILLUSTRATION_LICENSE } from "@/domain/images";
 import Link from "next/link";
 import { use, useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -60,15 +61,16 @@ export default function RecipePage({ params }: { params: Promise<{ slug: string 
   if (q.isPending) return <div className="p-4"><Skeleton className="h-64" /><Skeleton className="mt-4 h-8 w-2/3" /><Skeleton className="mt-2 h-24" /></div>;
   if (q.isError || !r) return <div className="p-6"><BackLink fallback="/recipes" /><Notice>{q.error instanceof Error ? q.error.message : "Рецепт не найден"}</Notice></div>;
 
+  const isAiCover = r.coverCredit?.license === AI_ILLUSTRATION_LICENSE;
   const allergenTitles = r.allergens.map((a) => ALLERGENS.find((x) => x.code === a)?.title ?? a);
   return (
     <article className="pb-28">
       <div className="relative">
         <FoodArt category={r.category} cover={r.coverPath} className="h-64 w-full" />
         <div className="absolute left-3 top-[calc(var(--safe-top)+12px)]"><BackLink fallback="/recipes" /></div>
-        {!r.coverPath && <span className="absolute bottom-2 right-3 rounded-full bg-black/35 px-2 py-0.5 text-[11px] text-white">иллюстрация</span>}
+        {(!r.coverPath || isAiCover) && <span className="absolute bottom-2 right-3 rounded-full bg-black/35 px-2 py-0.5 text-[11px] text-white">{isAiCover ? "иллюстрация (ИИ)" : "иллюстрация"}</span>}
       </div>
-      {r.coverCredit && (
+      {r.coverCredit && !isAiCover && (
         <p className="px-4 pt-1.5 text-[11px] leading-snug text-ink-soft">
           Фото: {r.coverCredit.sourceUrl
             ? <button className="underline" onClick={() => openExternal(r.coverCredit!.sourceUrl!)}>{r.coverCredit.author || "автор"}</button>
