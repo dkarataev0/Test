@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { MeGate, Providers, Splash, useMe } from "@/components/providers";
 import { BottomNav } from "@/components/bottom-nav";
+import { LogoBadge } from "@/components/brand";
 import { HttpError, track } from "@/lib/api";
 import { startParam } from "@/lib/telegram";
 
@@ -41,10 +42,10 @@ function AuthError({ error }: { error: unknown }) {
   return (
     <div className="grid min-h-dvh place-items-center px-6 text-center">
       <div>
-        <div className="mx-auto mb-4 grid size-16 place-items-center rounded-3xl bg-olive text-3xl" aria-hidden>🍳</div>
+        <LogoBadge className="mx-auto mb-4 size-28" />
         <h1 className="text-xl font-semibold">{unauthorized ? "Откройте FoodRoll в Telegram" : "Не удалось загрузить"}</h1>
         <p className="mt-2 text-sm text-ink-soft">{unauthorized ? "Приложение работает внутри Telegram: найдите нашего бота и нажмите «Открыть»." : error instanceof Error ? error.message : "Проверьте соединение и попробуйте ещё раз."}</p>
-        {!unauthorized && <button className="mt-4 h-11 rounded-2xl bg-olive px-5 text-olive-ink" onClick={() => location.reload()}>Повторить</button>}
+        {!unauthorized && <button className="mt-4 h-11 rounded-2xl bg-flame glow-flame px-5 font-bold" onClick={() => location.reload()}>Повторить</button>}
       </div>
     </div>
   );

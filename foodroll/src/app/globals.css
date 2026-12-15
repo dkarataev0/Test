@@ -1,43 +1,50 @@
 @import "tailwindcss";
 
-/* Гастрономический минимализм: молочный фон, оливковый акцент, графитовый текст, терракотовые акценты. */
+/* Бренд FoodRoll: глубокий зелёно-чёрный, оранжевый градиент, кремовый текст, базилик и томат. */
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --color-milk: #faf6ef;
-  --color-cream: #f3ecdf;
+  --color-milk: #fbf5ec;
+  --color-cream: #f4eadb;
   --color-surface: #ffffff;
-  --color-line: #e7dfd0;
-  --color-ink: #2a2a27;
-  --color-ink-soft: #6b675e;
-  --color-olive: #5d6b2c;
-  --color-olive-soft: #e7ebd6;
+  --color-line: #ecdfcb;
+  --color-ink: #13201a;
+  --color-ink-soft: #5d675f;
+  --color-olive: #e0560b;
+  --color-olive-soft: #ffe9d6;
   --color-olive-ink: #ffffff;
-  --color-terra: #c2613a;
-  --color-terra-soft: #f6e2d8;
-  --color-warn: #a15c07;
-  --color-warn-soft: #fbefd9;
+  --color-terra: #c8361f;
+  --color-terra-soft: #fbe1da;
+  --color-warn: #9a5a05;
+  --color-warn-soft: #fdf0d8;
   --color-danger: #b3261e;
-  --radius-card: 1.25rem;
-  --font-sans: ui-sans-serif, -apple-system, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-display: ui-serif, "New York", "Iowan Old Style", Georgia, "Times New Roman", serif;
+  --color-basil: #3f8f3a;
+  --color-brand: #0e1611;
+  --color-brand-2: #17251b;
+  --color-flame: #ff8a1a;
+  --color-flame-2: #f0600c;
+  --color-glow: #ffb347;
+  --radius-card: 1.4rem;
+  --font-sans: "Nunito Variable", ui-sans-serif, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-display: "Nunito Variable", ui-sans-serif, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
 }
 
 .dark {
-  --color-milk: #161512;
-  --color-cream: #1f1d19;
-  --color-surface: #24221d;
-  --color-line: #36332c;
-  --color-ink: #efe9de;
-  --color-ink-soft: #a9a294;
-  --color-olive: #a9ba6c;
-  --color-olive-soft: #2f3520;
-  --color-olive-ink: #161512;
-  --color-terra: #e2835b;
-  --color-terra-soft: #3a261d;
-  --color-warn: #f0b35a;
-  --color-warn-soft: #3a2c14;
+  --color-milk: #0c120e;
+  --color-cream: #18221b;
+  --color-surface: #141d17;
+  --color-line: #2a382d;
+  --color-ink: #fff4e4;
+  --color-ink-soft: #b3b8a9;
+  --color-olive: #ff8a1a;
+  --color-olive-soft: #3a2310;
+  --color-olive-ink: #1b0e03;
+  --color-terra: #ff6a4d;
+  --color-terra-soft: #3d1a13;
+  --color-warn: #ffbf5e;
+  --color-warn-soft: #3a2a12;
   --color-danger: #f2b8b5;
+  --color-basil: #7cc46f;
 }
 
 :root {
@@ -50,6 +57,17 @@
 
 html, body { background: var(--color-milk); color: var(--color-ink); }
 body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; overscroll-behavior-y: none; }
+
+/* Фирменные элементы */
+.font-display { font-family: var(--font-display); font-style: italic; font-weight: 900; letter-spacing: -0.01em; }
+.bg-flame { background-image: linear-gradient(180deg, var(--color-flame) 0%, var(--color-flame-2) 100%); color: #fff; }
+.glow-flame { box-shadow: 0 8px 24px -6px rgb(255 122 20 / .55), inset 0 1px 0 rgb(255 255 255 / .25); }
+.brand-panel {
+  background: radial-gradient(120% 90% at 100% 0%, rgb(255 138 26 / .16), transparent 55%), linear-gradient(160deg, var(--color-brand-2), var(--color-brand));
+  color: #fff4e4;
+}
+.glass-tile { background: rgb(255 255 255 / .05); border: 1px solid rgb(255 166 64 / .45); box-shadow: inset 0 1px 0 rgb(255 255 255 / .06); }
+.swoosh { background: linear-gradient(90deg, transparent, var(--color-flame) 20%, var(--color-flame-2) 80%, transparent); height: 3px; border-radius: 999px; }
 
 .pt-safe { padding-top: calc(var(--safe-top) + var(--content-safe-top)); }
 .pb-safe { padding-bottom: var(--safe-bottom); }

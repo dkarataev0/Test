@@ -7,11 +7,11 @@ import { cn } from "@/lib/utils";
 import { haptic } from "@/lib/telegram";
 
 const button = cva(
-  "inline-flex items-center justify-center gap-2 rounded-2xl font-medium transition active:scale-[.98] disabled:opacity-50 disabled:pointer-events-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive select-none",
+  "inline-flex items-center justify-center gap-2 rounded-2xl font-bold transition active:scale-[.98] disabled:opacity-50 disabled:pointer-events-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive select-none",
   {
     variants: {
       variant: {
-        primary: "bg-olive text-olive-ink shadow-sm",
+        primary: "bg-flame glow-flame",
         accent: "bg-terra text-white shadow-sm",
         soft: "bg-olive-soft text-olive",
         outline: "border border-line bg-surface text-ink",

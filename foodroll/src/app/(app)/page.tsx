@@ -2,13 +2,14 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ChefHat, Clock, Dices, Flame, Heart, Refrigerator, ShoppingBasket, Sparkles, Timer, Wallet } from "lucide-react";
+import { ChefHat, Clock, Dices, Flame, Heart, Refrigerator, ShoppingBasket, ShoppingCart, Sparkles, Timer, Wallet } from "lucide-react";
 import { useMe } from "@/components/providers";
 import { Button } from "@/components/ui/button";
 import { Badge, Card, Chip, Notice } from "@/components/ui/misc";
 import { Sheet } from "@/components/ui/sheet";
 import { useToast } from "@/components/ui/toast";
 import { FoodArt } from "@/components/food-art";
+import { Wordmark } from "@/components/brand";
 import { CostLabel, type Card as RecipeCardT } from "@/components/recipe-card";
 import { CATEGORIES, MODES } from "@/domain/categories";
 import { REJECT_REASONS } from "@/domain/recommend";
@@ -74,9 +75,15 @@ export default function Home() {
   const d = detail.data;
   return (
     <div className="pt-safe px-4">
-      <header className="pt-5">
-        <p className="text-sm capitalize text-ink-soft">{weekday}</p>
-        <h1 className="font-[family-name:var(--font-display)] text-[28px] leading-tight">{greeting()}, {me.user.firstName || "друг"}!</h1>
+      <header className="brand-panel relative mt-4 overflow-hidden rounded-[28px] px-5 pb-5 pt-4">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/brand/hero-pasta.webp" alt="" aria-hidden className="pointer-events-none absolute -right-10 top-0 h-full w-auto max-w-none opacity-90 [mask-image:linear-gradient(to_right,transparent,black_35%)]" />
+        <div className="relative max-w-[68%]">
+          <Wordmark size="sm" className="items-start" />
+          <p className="mt-3 text-xs capitalize text-[#fff4e4]/70">{weekday}</p>
+          <h1 className="font-display text-[26px] leading-[1.1]">{greeting()},<br />{me.user.firstName || "друг"}!</h1>
+          <p className="mt-3 inline-block rounded-full bg-flame px-3 py-1.5 text-[13px] font-bold glow-flame">Подберу, что приготовить сегодня</p>
+        </div>
       </header>
 
       {me.cooking && (
@@ -99,7 +106,7 @@ export default function Home() {
         ))}
       </div>
 
-      <Button size="lg" block className="mt-5 h-16 rounded-3xl text-lg" onClick={() => roll.mutate()} loading={roll.isPending && !card}>
+      <Button size="lg" block className="mt-5 h-16 rounded-full text-lg font-extrabold" onClick={() => roll.mutate()} loading={roll.isPending && !card}>
         <Dices className={cn("size-6", rolling && "animate-roll")} />Что приготовить?
       </Button>
       <label className="mt-3 flex items-center justify-center gap-2 text-sm text-ink-soft">
@@ -119,11 +126,11 @@ export default function Home() {
           </div>
           <div className="p-4">
             <div className="flex items-start justify-between gap-2">
-              <h2 className="text-xl font-semibold leading-snug">{card.title}</h2>
+              <h2 className="text-xl font-extrabold leading-snug">{card.title}</h2>
               {card.isAiGenerated && <Badge tone="terra"><Sparkles className="size-3" />ИИ</Badge>}
             </div>
             <p className="mt-1 text-sm text-ink-soft">{card.description}</p>
-            {roll.data?.reasons.length ? <p className="mt-2 text-xs text-olive">✓ {roll.data.reasons.join(" · ")}</p> : null}
+            {roll.data?.reasons.length ? <p className="mt-2 text-xs font-semibold text-basil">✓ {roll.data.reasons.join(" · ")}</p> : null}
             <dl className="mt-3 grid grid-cols-2 gap-2 text-sm">
               <div className="flex items-center gap-2 rounded-xl bg-cream px-3 py-2"><Clock className="size-4 text-ink-soft" /><dd>{minutes(card.totalMinutes)}</dd></div>
               <div className="flex items-center gap-2 rounded-xl bg-cream px-3 py-2"><Flame className="size-4 text-ink-soft" /><dd>{card.kcalPerPortion !== null ? `${card.kcalPerPortion} ккал/порц.` : "КБЖУ уточняется"}</dd></div>
@@ -136,7 +143,7 @@ export default function Home() {
             </dl>
             {d && (
               <p className="mt-2 text-sm">
-                <span className="font-medium text-olive">Есть: {d.cost.counts.have}</span> · <span className="font-medium text-terra">Купить: {d.cost.counts.buy}</span>
+                <span className="font-bold text-basil">Есть: {d.cost.counts.have}</span> · <span className="font-bold text-terra">Купить: {d.cost.counts.buy}</span>
                 {d.cost.purchaseCost > 0 && <> · докупить ≈ {rub(d.cost.purchaseCost)}</>}
               </p>
             )}
@@ -155,14 +162,18 @@ export default function Home() {
         </Card>
       )}
 
-      <div className="mt-6 grid grid-cols-2 gap-3">
-        <Link href="/fridge" className="rounded-[var(--radius-card)] border border-line bg-surface p-4">
-          <Refrigerator className="size-6 text-olive" /><p className="mt-2 font-semibold">Мой холодильник</p><p className="text-xs text-ink-soft">Что есть дома</p>
-        </Link>
-        <Link href="/recipes?fromPantry=1" className="rounded-[var(--radius-card)] border border-line bg-surface p-4">
-          <Sparkles className="size-6 text-terra" /><p className="mt-2 font-semibold">Из того, что есть</p><p className="text-xs text-ink-soft">Рецепты по продуктам</p>
-        </Link>
-      </div>
+      <nav className="brand-panel mt-6 grid grid-cols-3 gap-2 rounded-[28px] p-3" aria-label="Быстрые разделы">
+        {[
+          { href: "/fridge", icon: Refrigerator, title: "Мой холодильник" },
+          { href: "/recipes?fromPantry=1", icon: Sparkles, title: "Из того, что есть" },
+          { href: "/shopping", icon: ShoppingCart, title: "Список покупок" },
+        ].map(({ href, icon: Icon, title }) => (
+          <Link key={href} href={href} className="glass-tile flex flex-col items-center gap-2 rounded-2xl px-2 py-3 text-center active:scale-[.98] transition">
+            <Icon className="size-7 text-[var(--color-glow)]" strokeWidth={1.8} />
+            <span className="text-[13px] font-bold leading-tight">{title}</span>
+          </Link>
+        ))}
+      </nav>
 
       <Sheet open={rejectOpen} onOpenChange={setRejectOpen} title="Почему не подходит?" description="Учтём в следующих подсказках">
         <div className="grid grid-cols-2 gap-2">

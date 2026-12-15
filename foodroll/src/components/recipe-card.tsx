@@ -23,7 +23,7 @@ export function RecipeRow({ r, className }: { r: Card; className?: string }) {
       <FoodArt category={r.category} cover={r.coverPath} className="size-20 shrink-0 rounded-2xl" />
       <div className="min-w-0 flex-1 py-0.5">
         <div className="flex items-start gap-2">
-          <p className="line-clamp-2 font-semibold leading-snug">{r.title}</p>
+          <p className="line-clamp-2 font-bold leading-snug">{r.title}</p>
           {r.isAiGenerated && <Badge tone="terra"><Sparkles className="size-3" />ИИ</Badge>}
         </div>
         <p className="mt-0.5 text-xs text-ink-soft">{categoryTitle(r.category)}</p>
@@ -31,7 +31,7 @@ export function RecipeRow({ r, className }: { r: Card; className?: string }) {
           <span className="inline-flex items-center gap-1"><Clock className="size-3.5" />{minutes(r.totalMinutes)}</span>
           <span className="inline-flex items-center gap-1"><Wallet className="size-3.5" /><CostLabel c={r} /></span>
           {r.kcalPerPortion !== null && <span className="inline-flex items-center gap-1"><Flame className="size-3.5" />{r.kcalPerPortion} ккал</span>}
-          {r.pantryMatch !== undefined && r.pantryMatch > 0 && <span className="font-medium text-olive">есть {r.pantryMatch}%</span>}
+          {r.pantryMatch !== undefined && r.pantryMatch > 0 && <span className="font-semibold text-basil">есть {r.pantryMatch}%</span>}
         </div>
       </div>
     </Link>

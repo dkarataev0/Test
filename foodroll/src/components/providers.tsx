@@ -1,4 +1,5 @@
 "use client";
+import { LogoBadge } from "./brand";
 import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { ToastProvider } from "./ui/toast";
@@ -70,8 +71,7 @@ export function Splash() {
   return (
     <div className="grid min-h-dvh place-items-center">
       <div className="flex flex-col items-center gap-3">
-        <div className="grid size-16 place-items-center rounded-3xl bg-olive text-3xl animate-pulse" aria-hidden>🍳</div>
-        <p className="text-sm text-ink-soft">FoodRoll</p>
+        <LogoBadge className="size-28 animate-pulse" />
       </div>
     </div>
   );

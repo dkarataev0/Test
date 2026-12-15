@@ -12,7 +12,7 @@ export function Chip({ active, children, onClick, className, ...p }: { active?: 
   return (
     <button type="button" aria-pressed={active} onClick={() => { haptic.select(); onClick?.(); }}
       className={cn("shrink-0 rounded-full border px-3.5 h-9 text-sm transition whitespace-nowrap",
-        active ? "border-olive bg-olive text-olive-ink" : "border-line bg-surface text-ink", className)} {...p}>
+        active ? "border-transparent bg-flame font-semibold" : "border-line bg-surface text-ink", className)} {...p}>
       {children}
     </button>
   );
@@ -72,7 +72,7 @@ export function Empty({ icon, title, text, action }: { icon?: ReactNode; title: 
 }
 
 export function SectionTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
-  return <div className="mb-2 mt-6 flex items-center justify-between px-1"><h2 className="text-lg font-semibold">{children}</h2>{action}</div>;
+  return <div className="mb-2 mt-6 flex items-center justify-between px-1"><h2 className="text-lg font-extrabold">{children}</h2>{action}</div>;
 }
 
 export function Notice({ tone = "warn", children }: { tone?: "warn" | "olive" | "terra"; children: ReactNode }) {

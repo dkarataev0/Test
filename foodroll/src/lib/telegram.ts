@@ -85,7 +85,7 @@ export function setupWebApp(theme: "light" | "dark"): void {
   w.ready();
   w.expand();
   w.disableVerticalSwipes?.();
-  const bg = theme === "dark" ? "#161512" : "#faf6ef";
+  const bg = theme === "dark" ? "#0c120e" : "#fbf5ec";
   w.setHeaderColor?.(bg);
   w.setBackgroundColor?.(bg);
   w.setBottomBarColor?.(bg);

@@ -87,7 +87,7 @@ export default function RecipePage({ params }: { params: Promise<{ slug: string 
           {r.cuisine && <Badge>{r.cuisine}</Badge>}
           {r.isAiGenerated && <Badge tone="terra"><Sparkles className="size-3" />Сгенерировано ИИ</Badge>}
         </div>
-        <h1 className="mt-2 font-[family-name:var(--font-display)] text-[28px] leading-tight">{r.title}</h1>
+        <h1 className="mt-2 font-display text-[28px] leading-tight">{r.title}</h1>
         <p className="mt-1 text-ink-soft">{r.description}</p>
 
         {r.allergenWarning.length > 0 && (
