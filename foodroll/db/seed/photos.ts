@@ -32,4 +32,6 @@ export const RECIPE_PHOTOS: RecipePhoto[] = [
   ai("tvorozhnaya-zapekanka", 472, 354),
   ai("yaica-v-vetchine", 361, 271),
   ai("yaichnica-s-bekonom", 362, 272),
+  ai("omlet-s-pomidorami", 960, 720),
+  ai("ovsyanka-s-yablokom", 960, 720),
 ];
