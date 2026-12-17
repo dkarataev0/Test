@@ -1,0 +1,1302 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1E2833">
+<title>7:07</title>
+<style>
+:root{
+  --bg:#1E2833; --bg2:#26323F; --paper:#FFF8EC; --paper2:#F3E8D6; --ink:#27303A; --muted:#6B7480;
+  --amber:#E9A23B; --amber2:#C9811E; --teal:#2E8C88; --red:#D9573B; --ok:#3E9B5F;
+  --r:18px; --shadow:0 10px 30px rgba(0,0,0,.28);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--paper);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+body{min-height:100vh;overflow-x:hidden}
+button{font:inherit;cursor:pointer;border:0;color:inherit;touch-action:manipulation}
+#app{max-width:540px;margin:0 auto;padding:0 12px calc(24px + env(safe-area-inset-bottom))}
+.bar{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 0 8px;background:linear-gradient(var(--bg) 75%,transparent)}
+.clock{font:800 22px/1 ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.04em;background:var(--bg2);border-radius:12px;padding:10px 12px;min-height:44px}
+.clock.live{box-shadow:0 0 0 2px var(--amber) inset}
+.age{font-weight:700;font-size:14px;color:#C8D0D8;flex:1;line-height:1.15}
+.age small{display:block;font-weight:500;color:#8E99A5}
+.letters{display:flex;gap:4px;order:5;width:100%;justify-content:center}
+.letters:empty{display:none}
+.tile{width:30px;height:32px;border-radius:6px;background:var(--paper);color:var(--ink);font-weight:800;display:grid;place-items:center;font-size:15px}
+.tile.empty{background:transparent;border:1.5px dashed #4A5868;color:transparent}
+.ibtn{width:44px;height:44px;border-radius:12px;background:var(--bg2);font-size:19px;display:grid;place-items:center}
+.scene{position:relative;border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow);background:#000;aspect-ratio:4/3}
+.scene svg{display:block;width:100%;height:100%}
+.say{margin:12px 2px 4px;background:var(--paper);color:var(--ink);border-radius:16px;padding:12px 14px;position:relative;font-size:15.5px}
+.say:before{content:"";position:absolute;top:-8px;left:26px;border:8px solid transparent;border-top:0;border-bottom-color:var(--paper)}
+.say b{color:var(--amber2)}
+.tasks{display:grid;gap:10px;margin-top:12px}
+.task{display:flex;align-items:center;gap:12px;text-align:left;background:var(--bg2);border-radius:16px;padding:14px;min-height:64px;border:1.5px solid #33414F}
+.task .n{width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--amber);color:var(--ink);font-weight:800}
+.task.done{opacity:.7}
+.task.done .n{background:var(--ok);color:#fff}
+.task .t{font-weight:700}
+.task .d{font-size:13.5px;color:#A9B3BE}
+.cats{font-size:13px;color:#8E99A5;text-align:center;margin-top:12px;min-height:18px}
+.big{display:block;width:100%;min-height:54px;border-radius:16px;background:var(--amber);color:var(--ink);font-weight:800;font-size:17px;padding:12px 16px;margin-top:12px;box-shadow:0 4px 0 var(--amber2)}
+.big:active{transform:translateY(2px);box-shadow:0 2px 0 var(--amber2)}
+.big.alt{background:var(--paper2);box-shadow:0 4px 0 #CDBFA8}
+.big.ghost{background:transparent;color:var(--paper);box-shadow:none;border:1.5px solid #4A5868}
+.small{background:transparent;color:#A9B3BE;text-decoration:underline;padding:10px;font-size:14px}
+.intro{padding:24px 4px}
+.intro h1{font:800 64px/1 ui-monospace,Menlo,Consolas,monospace;margin:20px 0 8px;color:var(--amber)}
+.intro p{color:#D5DCE3;font-size:17px}
+/* sheet */
+.veil{position:fixed;inset:0;background:rgba(10,14,20,.55);z-index:30;display:none}
+.veil.on{display:block}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:31;max-width:560px;margin:0 auto;max-height:92vh;overflow:auto;background:var(--paper);color:var(--ink);border-radius:22px 22px 0 0;padding:18px 16px calc(22px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .28s ease;box-shadow:0 -10px 40px rgba(0,0,0,.35)}
+.sheet.on{transform:none}
+.sheet h2{margin:0 44px 6px 0;font-size:21px;line-height:1.2}
+.sheet .rule{color:#4E5761;margin:0 0 12px;font-size:15px}
+.x{position:absolute;right:10px;top:10px;width:44px;height:44px;border-radius:12px;background:var(--paper2);font-size:20px;color:var(--ink)}
+.hint{background:#FCEBC9;border-left:4px solid var(--amber);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:14.5px}
+.fb{min-height:22px;margin-top:10px;font-weight:600;color:#4E5761;font-size:15px}
+.fb.bad{color:var(--red)} .fb.good{color:var(--ok)}
+.bro{background:var(--teal);color:#fff;box-shadow:0 4px 0 #1F6764}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>button{flex:1}
+.pbtn{min-height:48px;border-radius:12px;background:var(--paper2);color:var(--ink);font-weight:700;padding:8px 10px;border:2px solid transparent}
+.pbtn.sel{border-color:var(--amber);background:#FCEBC9}
+.pbtn:disabled{opacity:.45}
+/* puzzles */
+.shapes{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.shapes button{aspect-ratio:1;border-radius:12px;background:var(--paper2);border:2px solid transparent;padding:4px}
+.shapes button.sel{border-color:var(--amber);background:#FCEBC9}
+.shapes button.used{opacity:.25}
+.shapes svg{width:100%;height:100%}
+.slots{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px;background:#E6D8BF;border-radius:14px;padding:8px}
+.slots button{aspect-ratio:1;border-radius:10px;background:#D8C7A8;padding:4px}
+.slots svg{width:100%;height:100%}
+.mem{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.card{aspect-ratio:3/4;border-radius:12px;background:var(--teal);font-size:30px;display:grid;place-items:center;transition:transform .2s;box-shadow:0 3px 0 #1F6764}
+.card.open{background:var(--paper2);box-shadow:0 3px 0 #CDBFA8}
+.card.gone{background:#E9F2EA;box-shadow:none;opacity:.6}
+.diff svg{width:100%;display:block;border-radius:12px;margin-bottom:8px;touch-action:manipulation}
+.sud{display:grid;grid-template-columns:repeat(4,1fr);gap:0;width:min(100%,300px);margin:0 auto;border:3px solid var(--ink);border-radius:8px;overflow:hidden}
+.sud button{aspect-ratio:1;background:#fff;border:1px solid #C9BBA2;font-size:26px;font-weight:800;color:var(--teal)}
+.sud button.g{color:var(--ink);background:var(--paper2)}
+.sud button.s{background:#FCEBC9}
+.sud button:nth-child(4n+2){border-right:3px solid var(--ink)}
+.sud button:nth-child(n+5):nth-child(-n+8){border-bottom:3px solid var(--ink)}
+.pad{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}
+.keys{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:10px 0}
+.key{aspect-ratio:2/3;border-radius:12px;box-shadow:0 5px 0 rgba(0,0,0,.25);transition:transform .08s,filter .08s;font-size:13px;font-weight:800;color:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px}
+.key.lit{filter:brightness(1.35) saturate(1.2);transform:translateY(3px);box-shadow:0 0 0 4px #fff,0 2px 0 rgba(0,0,0,.25)}
+.dots{display:flex;gap:6px;justify-content:center;min-height:16px;margin:4px 0}
+.dots i{width:12px;height:12px;border-radius:50%;background:#D6C8AE}
+.dots i.on{background:var(--ink)}
+.candies{display:grid;grid-template-columns:repeat(9,1fr);gap:3px}
+@media (max-width:420px){.candies{grid-template-columns:repeat(5,1fr);gap:6px}.candy{aspect-ratio:1}}
+.candy{aspect-ratio:3/4;border-radius:10px;background:var(--paper2);font-size:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;border:2px solid transparent;padding:2px}
+.candy small{font-size:11px;font-weight:800;margin-top:3px;color:#6B7480}
+.candy.L{border-color:var(--teal);background:#DDEFEA}
+.candy.R{border-color:var(--red);background:#F8E0D7}
+.candy.pick{border-style:dashed;border-color:var(--amber)}
+.legend{font-size:13px;color:#6B7480;margin:6px 0}
+.log{font-size:14px;margin-top:8px}
+.log div{padding:4px 0;border-bottom:1px dashed #D6C8AE}
+.lights{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:min(100%,280px);margin:6px auto}
+.lamp{aspect-ratio:1;border-radius:50%;background:#3A3F46;box-shadow:inset 0 -6px 0 rgba(0,0,0,.25);position:relative}
+.lamp.on{background:radial-gradient(circle at 40% 35%,#FFF6C8,#F4C04E 60%,#D99A26);box-shadow:0 0 18px rgba(244,192,78,.8),inset 0 -6px 0 rgba(0,0,0,.12)}
+.lamp.tip:after{content:"";position:absolute;inset:-5px;border-radius:50%;border:3px dashed var(--teal)}
+.suspects{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.suspect{text-align:left;padding:10px;border-radius:14px;background:var(--paper2);min-height:84px;border:2px solid transparent}
+.suspect b{display:block;font-size:16px}
+.suspect span{font-size:14px;color:#4E5761}
+.glass{display:flex;justify-content:center;gap:26px;margin:6px 0}
+.glass figure{margin:0;text-align:center;font-weight:700;font-size:14px}
+.tline{text-align:center;font:800 20px/1.2 ui-monospace,Menlo,monospace;margin:4px 0 8px}
+.lock{display:flex;justify-content:center;gap:10px;margin:8px 0}
+.wheel{display:flex;flex-direction:column;align-items:center;gap:4px}
+.wheel output{width:64px;height:72px;border-radius:12px;background:var(--ink);color:var(--paper);font:800 40px/72px ui-monospace,Menlo,monospace;text-align:center}
+.wheel button{width:64px;height:44px;border-radius:10px;background:var(--paper2);font-size:18px}
+.album{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.album figure{margin:0;background:#fff;padding:5px 5px 2px;border-radius:6px;box-shadow:0 3px 10px rgba(0,0,0,.18)}
+.album figure:nth-child(odd){transform:rotate(-1.2deg)} .album figure:nth-child(even){transform:rotate(1.4deg)}
+.album figcaption{font-size:12px;text-align:center;color:#6B7480;padding:2px}
+.album svg{width:100%;display:block}
+.zoom{position:fixed;inset:0;z-index:60;background:rgba(10,14,20,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px}
+.zoom svg{width:100%;max-width:900px;border-radius:10px}
+.zoom p{color:#fff;margin:10px}
+.word{display:flex;gap:6px;justify-content:center;margin:10px 0}
+.word .tile{width:44px;height:52px;font-size:26px;border-radius:10px}
+.word .tile.empty{border-color:#C9BBA2}
+.pool{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.pool button{width:52px;height:58px;border-radius:12px;background:var(--amber);color:var(--ink);font-size:28px;font-weight:800;box-shadow:0 4px 0 var(--amber2)}
+.pool button:disabled{opacity:.2}
+/* clock dialog */
+.cface{width:200px;height:200px;margin:0 auto;display:block}
+/* letter */
+.letter{background:var(--paper);color:var(--ink);border-radius:var(--r);padding:20px 18px;margin-top:14px;box-shadow:var(--shadow)}
+.letter h2{margin:0 0 10px;font-size:24px}
+.letter p{margin:0 0 10px;font-size:16.5px}
+.letter .sign{text-align:right;font-weight:700;font-style:italic}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.stats div{background:var(--bg2);border-radius:14px;padding:10px;text-align:center;font-size:12.5px;color:#A9B3BE}
+.stats b{display:block;font-size:22px;color:var(--paper)}
+.copy{display:block;margin:6px auto 0}
+.catscene .line{background:var(--paper);color:var(--ink);border-radius:16px;padding:12px 14px;margin:10px 0;opacity:0;transform:translateY(8px);animation:up .5s forwards}
+@keyframes up{to{opacity:1;transform:none}}
+/* toast & modal */
+#toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));width:min(92vw,480px);transform:translateX(-50%) translateY(-20px);z-index:70;background:var(--paper);color:var(--ink);padding:12px 16px;border-radius:14px;box-shadow:var(--shadow);opacity:0;transition:.25s;font-weight:600;pointer-events:none;text-align:center}
+#toast.on{opacity:1;transform:translateX(-50%)}
+.modal{position:fixed;inset:0;z-index:65;background:rgba(10,14,20,.6);display:flex;align-items:center;justify-content:center;padding:16px}
+.modal .box{background:var(--paper);color:var(--ink);border-radius:20px;padding:20px;max-width:420px;width:100%;box-shadow:var(--shadow)}
+.modal h3{margin:0 0 8px;font-size:20px}
+/* VHS rewind */
+#vhs{position:fixed;inset:0;z-index:80;pointer-events:none;opacity:0;transition:opacity .15s}
+#vhs.on{opacity:1}
+#vhs .scan{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 2px,transparent 2px 4px),rgba(16,22,30,.45)}
+#vhs .band{position:absolute;left:0;right:0;height:18%;background:linear-gradient(transparent,rgba(255,255,255,.18),rgba(255,255,255,.05),transparent);animation:band .5s linear infinite}
+#vhs .lbl{position:absolute;top:22px;left:18px;font:800 26px/1 ui-monospace,Menlo,monospace;color:#fff;text-shadow:3px 0 rgba(255,60,60,.8),-3px 0 rgba(60,200,255,.8)}
+#vhs .lbl2{position:absolute;bottom:26px;right:18px;font:700 16px/1 ui-monospace,Menlo,monospace;color:#fff;opacity:.9}
+@keyframes band{from{top:-20%}to{top:100%}}
+body.rew #app{animation:jit .09s steps(2) infinite;filter:saturate(.35) contrast(1.15) hue-rotate(-8deg)}
+@keyframes jit{0%{transform:translate(0,0)}50%{transform:translate(-3px,2px) skewX(1.5deg)}100%{transform:translate(2px,-1px)}}
+/* scene animations */
+.glitch{animation:gl 1.1s steps(3) infinite}
+@keyframes gl{0%{transform:translate(0,0);opacity:.95}33%{transform:translate(2px,-1px);opacity:.8}66%{transform:translate(-2px,1px);opacity:1}}
+.flick{animation:fl 2.3s steps(2) infinite}
+@keyframes fl{0%,90%{opacity:1}95%{opacity:.4}}
+.findable{cursor:pointer}
+.finding .findable{animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{filter:brightness(1.12)}}
+.catT{cursor:pointer}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:25;overflow:hidden}
+.confetti i{position:absolute;top:-20px;width:10px;height:14px;border-radius:2px;animation:fall 3.2s linear forwards}
+.confetti.freeze i{animation-play-state:paused}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.banner{background:var(--paper);color:var(--ink);border-radius:var(--r);padding:16px;margin-top:12px;text-align:center}
+.banner h2{margin:0;font-size:28px}
+.dawnSky{transition:opacity 4s ease}
+.sunUp{transition:transform 5s ease}
+
+/* =========================================================
+   КИНО-СКИН: спокойный, «взрослый» вид поверх базовых стилей
+   ========================================================= */
+:root{
+  --bg:#0D1015; --bg2:#151A21; --line:#28303A; --paper:#EFE9DF; --paper2:#E2D9C9; --ink:#1A1E23; --muted:#7E8792;
+  --amber:#D9A55B; --amber2:#B4843F; --teal:#4C8781; --red:#C0543E; --ok:#6A9E7A;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,"Noto Serif","Times New Roman",serif;
+  --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Roboto Mono",monospace;
+  --r:12px; --shadow:0 24px 60px -24px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.05);
+}
+html,body{background:var(--bg)}
+body{background:radial-gradient(120% 70% at 50% -10%,#1C2430 0%,var(--bg) 60%) fixed,var(--bg)}
+body:before{content:"";position:fixed;inset:-50%;z-index:100;pointer-events:none;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain 1s steps(4) infinite}
+@keyframes grain{0%{transform:translate(0,0)}25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-1%,3%)}}
+.bar{background:linear-gradient(var(--bg) 70%,rgba(13,16,21,0));padding:12px 0 10px}
+.clock{font:400 22px/1 var(--mono);letter-spacing:.08em;background:transparent;border:1px solid var(--line);border-radius:8px;color:var(--paper)}
+.clock.live{box-shadow:none;border-color:var(--amber);color:var(--amber)}
+.age{font:400 17px/1.15 var(--serif);color:var(--paper)}
+.age small{font:500 10.5px/1.6 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.tile{background:transparent;color:var(--paper);border:1px solid rgba(217,165,91,.55);border-radius:4px;font:500 16px/1 var(--serif)}
+.tile.empty{border:1px solid var(--line);background:rgba(255,255,255,.015)}
+.ibtn{background:transparent;border:1px solid var(--line);border-radius:8px;color:#C9CED4}
+.scene{border-radius:10px;box-shadow:var(--shadow);background:#07090c}
+.scene svg{filter:saturate(.74) contrast(1.06) brightness(.98)}
+.dust circle{animation:dust 9s ease-in-out infinite;opacity:0}
+@keyframes dust{0%{opacity:0;transform:translate(0,0)}30%{opacity:.8}70%{opacity:.5}100%{opacity:0;transform:translate(14px,-22px)}}
+.scene.wake:before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(#05070a,#05070a) top/100% 50% no-repeat,linear-gradient(#05070a,#05070a) bottom/100% 50% no-repeat;animation:lids 1.5s cubic-bezier(.6,0,.2,1) .15s both}
+@keyframes lids{0%{background-size:100% 50%,100% 50%}35%{background-size:100% 36%,100% 36%}50%{background-size:100% 50%,100% 50%}100%{background-size:100% 0%,100% 0%}}
+.scene.wake svg{animation:focus 1.9s ease-out both}
+@keyframes focus{0%{filter:saturate(.3) brightness(.4)}60%{filter:saturate(.6) brightness(.85)}100%{filter:saturate(.74) contrast(1.06) brightness(.98)}}
+.say{background:transparent;color:#DAD3C7;border-radius:0;border-left:2px solid var(--amber);padding:4px 0 4px 14px;margin:16px 2px 6px;font:italic 400 17.5px/1.5 var(--serif)}
+.say:before{display:none}
+.say.type{animation:sayIn 1s ease-out .9s both}
+@keyframes sayIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.task{background:rgba(255,255,255,.02);border:1px solid var(--line);border-radius:10px;transition:border-color .2s,background .2s}
+.task:hover{border-color:#3A4450;background:rgba(255,255,255,.035)}
+.task .n{background:transparent;border:1px solid var(--amber);color:var(--amber);font:500 13px/1 var(--mono)}
+.task.done{opacity:.55}
+.task.done .n{background:transparent;border-color:var(--ok);color:var(--ok)}
+.task .t{font:500 17px/1.3 var(--serif);color:var(--paper)}
+.task .d{color:var(--muted)}
+.cats{font:500 11px/1.6 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.big{border-radius:10px;background:linear-gradient(#E1B16C,#C99549);color:#1A1308;font-weight:600;letter-spacing:.01em;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 28px -10px rgba(217,165,91,.55);transition:transform .12s,filter .2s}
+.big:active{transform:scale(.985);box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.big.alt{background:var(--paper2);color:var(--ink);box-shadow:inset 0 0 0 1px rgba(0,0,0,.07)}
+.big.ghost{border:1px solid var(--line)}
+.bro{background:#2E5652;color:#EFE9DF;box-shadow:none}
+.small{color:var(--muted)}
+.intro{padding:12vh 6px 24px}
+.intro .kicker{font:500 11px/1 var(--mono);letter-spacing:.3em;text-transform:uppercase;color:var(--amber)}
+.intro h1{font:200 clamp(84px,30vw,140px)/1 var(--mono);color:var(--paper);letter-spacing:-.03em;margin:18px 0 22px;text-shadow:0 0 40px rgba(217,165,91,.25)}
+.intro h1 .colon{animation:blink 1s steps(1) infinite;color:var(--amber)}
+@keyframes blink{50%{opacity:.15}}
+.intro p{font:400 18px/1.55 var(--serif);color:#CFC8BC;margin:0 0 12px}
+.intro p:nth-of-type(2){font-style:italic;color:var(--amber)}
+.intro>*{animation:sayIn .9s ease-out both}
+.intro>*:nth-child(2){animation-delay:.1s}.intro>*:nth-child(3){animation-delay:.5s}.intro>*:nth-child(4){animation-delay:.9s}.intro>*:nth-child(5){animation-delay:1.2s}.intro>*:nth-child(6){animation-delay:1.5s}.intro>*:nth-child(7){animation-delay:1.8s}
+.intro .big{margin-top:28px}
+.veil{background:rgba(5,7,10,.62);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.sheet{background:var(--paper);border-radius:16px 16px 0 0;transition:transform .38s cubic-bezier(.2,.8,.2,1)}
+.sheet h2{font:500 24px/1.2 var(--serif)}
+.sheet .rule{color:#56606A}
+.x{background:transparent;border:1px solid rgba(0,0,0,.12);border-radius:8px}
+.hint{background:#E7DCC8;border-left:2px solid var(--amber2);border-radius:4px}
+.pbtn{border-radius:8px;border:1px solid rgba(0,0,0,.08)}
+.pbtn.sel{border-color:var(--amber2);background:#EBDDC2}
+.shapes button,.slots button{border-radius:8px}
+.shapes svg{filter:saturate(.7)}
+.card{background:#232A32;color:var(--ink);border:1px solid #333C46;border-radius:8px;box-shadow:none;transition:transform .35s cubic-bezier(.2,.8,.2,1),background .2s;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.03) 0 6px,transparent 6px 12px)}
+.card svg{width:56%;height:56%}
+.card.open{background:var(--paper2);box-shadow:none;animation:flipIn .28s ease-out}
+@keyframes flipIn{from{transform:rotateY(90deg)}}
+.card.gone{background:#DCE5DD;opacity:.55;color:#4F6B57}
+.key{border-radius:8px;box-shadow:0 3px 0 rgba(0,0,0,.25);filter:saturate(.72)}
+.key.lit{filter:brightness(1.3) saturate(.9)}
+.candy{border-radius:8px;color:#9C6B3A;border:1px solid rgba(0,0,0,.06)}
+.candy.L,.candy.R{border-width:2px}
+.lamp{box-shadow:inset 0 -4px 0 rgba(0,0,0,.25)}
+.suspect{border-radius:10px;border:1px solid rgba(0,0,0,.07)}
+.suspect b{font:500 17px var(--serif)}
+.wheel output{border-radius:8px;font-weight:300}
+.wheel button{border-radius:8px}
+.word .tile{border-radius:6px;font:500 28px/1 var(--serif);color:var(--ink);border-color:var(--amber2)}
+.word .tile.empty{border-color:#C9BBA2}
+.pool button{border-radius:8px;background:linear-gradient(#E1B16C,#C99549);box-shadow:0 6px 16px -8px rgba(120,80,20,.6);font:500 28px/1 var(--serif)}
+.letter{border-radius:10px;padding:26px 22px;font-family:var(--serif)}
+.letter h2{font:500 28px/1.15 var(--serif)}
+.letter p{font-size:17.5px;line-height:1.6}
+.stats div{background:transparent;border:1px solid var(--line);border-radius:10px;font:500 10.5px/1.5 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.stats b{font:300 24px/1.3 var(--mono);color:var(--paper);letter-spacing:0;text-transform:none}
+.catscene .line{border-radius:8px;font-family:var(--serif);font-size:17px}
+#toast{background:rgba(18,22,28,.94);color:var(--paper);border:1px solid var(--line);border-radius:10px;font-weight:500;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:95}
+.modal .box{border-radius:14px}
+.modal h3{font:500 22px var(--serif)}
+.banner{border-radius:10px}
+.banner h2{font:500 30px/1.15 var(--serif)}
+/* ---- прыжок по петле ---- */
+#app{transform-origin:50% 40%}
+#app.warp-out{animation:wOut .5s cubic-bezier(.5,0,.75,0) forwards}
+#app.hold{opacity:0}
+#app.warp-in{animation:wIn .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes wOut{to{transform:scale(.86);opacity:0}}
+@keyframes wIn{from{transform:scale(1.08);opacity:0}to{transform:none;opacity:1}}
+#warp{position:fixed;inset:0;z-index:85;pointer-events:none;display:none;place-items:center;overflow:hidden;background:radial-gradient(circle at 50% 45%,rgba(217,165,91,.16),#06080B 62%)}
+#warp.on{display:grid;animation:wFade .25s ease-out both}
+#warp.out{animation:wFadeOut .45s ease-in forwards}
+@keyframes wFade{from{opacity:0}}
+@keyframes wFadeOut{to{opacity:0}}
+#warp .rings{position:absolute;inset:0;display:grid;place-items:center}
+#warp .rings i{position:absolute;width:44vmin;height:44vmin;border-radius:50%;border:1px solid rgba(217,165,91,.55);box-shadow:0 0 30px rgba(217,165,91,.12) inset;animation:ring 1.1s cubic-bezier(.4,0,1,1) infinite;opacity:0}
+#warp .rings i:nth-child(2){animation-delay:.18s}#warp .rings i:nth-child(3){animation-delay:.36s}#warp .rings i:nth-child(4){animation-delay:.54s}#warp .rings i:nth-child(5){animation-delay:.72s}#warp .rings i:nth-child(6){animation-delay:.9s}
+@keyframes ring{0%{transform:scale(.08);opacity:0}25%{opacity:.9}100%{transform:scale(3.4);opacity:0}}
+#warp.rew .rings i{animation-direction:reverse;border-color:rgba(160,190,220,.45)}
+#warp.rew{background:radial-gradient(circle at 50% 45%,rgba(120,160,200,.14),#06080B 62%)}
+#warp .wclock{position:relative;width:min(56vmin,260px);height:min(56vmin,260px);filter:drop-shadow(0 0 24px rgba(217,165,91,.25));animation:cIn .5s cubic-bezier(.2,.8,.2,1) both}
+@keyframes cIn{from{transform:scale(.6) rotate(-30deg);opacity:0}}
+#warp .mh{animation:spin .42s linear infinite}
+#warp .hh{animation:spin 5s linear infinite}
+#warp.rew .mh,#warp.rew .hh{animation-direction:reverse}
+#warp.rew .mh{animation-duration:.3s}
+@keyframes spin{to{transform:rotate(360deg)}}
+#warp .wtxt{position:absolute;left:0;right:0;bottom:calc(12vh + env(safe-area-inset-bottom));text-align:center;color:var(--paper)}
+#warp .wage{position:relative;height:56px;font:400 44px/56px var(--serif);overflow:hidden}
+#warp .wage span{position:absolute;left:0;right:0;transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .4s}
+#warp .wto{transform:translateY(60%);opacity:0;color:var(--amber)}
+#warp.flip .wfrom{transform:translateY(-60%);opacity:0}
+#warp.flip .wto{transform:none;opacity:1}
+#warp .wsub{font:500 11px/2 var(--mono);letter-spacing:.24em;text-transform:uppercase;color:#A7AEB7;min-height:22px}
+#warp .wcode{font:300 15px/1.6 var(--mono);letter-spacing:.2em;color:rgba(239,233,223,.55)}
+#warp.rew .wage{display:none}
+#warp .wflash{position:absolute;inset:0;background:#FFF4E0;opacity:0}
+#warp.out .wflash{animation:flash .45s ease-out}
+@keyframes flash{0%{opacity:.55}100%{opacity:0}}
+#vhs{z-index:86}
+#vhs .scan{background:repeating-linear-gradient(0deg,rgba(0,0,0,.3) 0 2px,transparent 2px 4px)}
+#vhs .lbl2{display:none}
+body.rew #app{animation:none;filter:none}
+@media (prefers-reduced-motion:reduce){
+  body:before{animation:none}
+  #app.warp-out,#app.warp-in{animation:none} #app.hold{opacity:0}
+  #warp .rings{display:none}
+  .scene.wake:before{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  body.rew #app{animation:none;filter:saturate(.4)}
+  #vhs .band{display:none}
+  .confetti i{animation:none;top:auto}
+}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="bar">
+    <button class="clock" id="clockBtn" aria-label="Часы">7:07</button>
+    <div class="age" id="ageLbl"></div>
+    <div class="letters" id="letters" aria-label="Буквы"></div>
+    <button class="ibtn" id="soundBtn" aria-label="Звук"></button>
+    <button class="ibtn" id="menuBtn" aria-label="Меню">⋯</button>
+  </header>
+  <main id="screen"></main>
+</div>
+<div class="veil" id="veil"></div>
+<section class="sheet" id="sheet" role="dialog" aria-modal="true"><button class="x" id="sheetX" aria-label="Закрыть">✕</button><div id="sheetBody"></div></section>
+<div id="warp" aria-hidden="true">
+  <div class="rings"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <svg class="wclock" viewBox="-100 -100 200 200"><circle r="92" fill="none" stroke="rgba(217,165,91,.35)" stroke-width="1"/><g id="wticks"></g><g class="hh"><line y2="-46" stroke="#EFE9DF" stroke-width="4" stroke-linecap="round"/></g><g class="mh"><line y2="-74" stroke="#D9A55B" stroke-width="2.5" stroke-linecap="round"/></g><circle r="5" fill="#D9A55B"/></svg>
+  <div class="wtxt"><div class="wage"><span class="wfrom"></span><span class="wto"></span></div><div class="wsub"></div><div class="wcode">07:07:00</div></div>
+  <div class="wflash"></div>
+</div>
+<div id="vhs" aria-hidden="true"><div class="scan"></div><div class="band"></div><div class="lbl">◀◀ REW</div><div class="lbl2">07:07 AM</div></div>
+<div id="toast" role="status"></div>
+<div id="modalRoot"></div>
+
+<script>
+/* =========================================================
+   ВСЕ ТЕКСТЫ ИГРЫ — ЗДЕСЬ. Меняй смело.
+   ========================================================= */
+const TEXTS = {
+  sisterName: '',                 // впиши имя сестры, например 'Аня'. Пусто — будет «сестрёнка»
+  call: 'сестрёнка',              // как обращаться, если имя не вписано
+  telegramUser: 'dkarataev0',     // твой ник в Telegram без @
+
+  intro: {
+    title: '7:07',
+    lines: [
+      'Будильник. 7:07. Сегодня твой день рождения.',
+      'Опять.',
+      'Ты застряла во временной петле. Каждое утро ты просыпаешься в другом возрасте: внутри тебе 12, а вот комната и рост — как повезёт.',
+      'Реши две задачи в комнате — и петля перенесёт тебя дальше. Ошибёшься — день начнётся заново, но решённое останется.'
+    ],
+    start: 'Проснуться',
+    cont: 'Продолжить петлю'
+  },
+
+  loops: [
+    { age: '3 года',  letter: 'Т', enter: 'Так. Мне двенадцать. А ноги — как у трёхлетки, и кровать с бортиками. Прекрасное начало.', done: 'Ладно, трёхлетка, ты справилась. С моей помощью.' },
+    { age: '5 лет',   letter: 'А', enter: 'Пять лет. Стены разрисованы. Судя по стилю — мной. Сомнительный период в искусстве.', done: 'Минус один детский сад. Плюс одна буква.' },
+    { age: '7 лет',   letter: 'С', enter: 'Семь. Портфель больше меня, а прописи смотрят с осуждением.', done: 'Первый класс сдан. Второй раз.' },
+    { age: '8 лет',   letter: 'Р', enter: 'Восемь. Пианино на батарейках и наклейки на всём, что не успело убежать.', done: 'Концерт окончен. Аплодисменты наклейкам.' },
+    { age: '10 лет',  letter: 'Е', enter: 'Десять. На стене доска детектива. Кажется, я с детства что-то расследую.', done: 'Дело закрыто. Кот под подозрением навсегда.' },
+    { age: '12 лет',  letter: 'С', enter: 'Двенадцать. Моя комната, как сейчас. Только всё мерцает, будто петля нервничает.', done: 'Замок щёлкнул. Петля трещит по швам.' }
+  ],
+
+  rewind: 'Ошибка. Петля перемотала день на 7:07. Решённое осталось.',
+  loopUp: 'Петля отпускает…',
+  gotLetter: 'Новая буква: ',
+  clockLocked: 'Стрелки не двигаются. Пока что.',
+  catFound: ['Кот. Делает вид, что его тут нет.', 'Ещё кот. Или тот же?', 'Кот. Подозрительно спокоен.', 'Кот. Смотрит так, будто что-то знает.', 'Кот. Пахнет кремом.', 'Шестой кот. Похоже, он ходит за тобой по петлям.'],
+  catsLine: (k) => `Котов найдено: ${k} из 6`,
+  hintTitle: 'Намёк',
+  hint2Title: 'Подсказка',
+  callBrother: 'Позвать брата',
+
+  puzzles: {
+    '0a': { title: 'Игрушки по местам', rule: 'Нажми на игрушку, потом на её силуэт. Силуэты повёрнуты — трёхлетку это остановило бы, тебя нет.',
+            hint1: 'Поворачивай силуэт в голове: у звезды пять лучей при любом наклоне.',
+            hint2: 'Квадрат, повёрнутый на 45°, — это ромб. Длинный ромб — кирпичик. Перевёрнутый треугольник — пирамидка.',
+            brother: 'Брат раскладывает игрушки за три секунды: «Я в три года тоже так умел. Ну, почти. Ну, ладно, не умел».',
+            win: 'Готово. Трёхлетка внутри меня аплодирует.',
+            bad: 'Не влезает. Трёхлетка бы расплакалась, я просто перемотаю день.' },
+    '0b': { title: 'Вещь из будущего', rule: 'В комнате трёхлетки есть вещь, которой тут быть не может. Найди её в комнате и нажми.',
+            hint1: 'Трёхлетки не ведут дневник. Ты — ведёшь.',
+            hint2: 'Посмотри на полку над кроватью.',
+            brother: 'Брат показывает на полку: «Дневник за шестой класс. Я бы тоже спрятал его подальше».',
+            win: 'Дневник за 6 класс. Оценки лучше не читать — спойлеры.',
+            items: { bunny: 'Заяц. Он из прошлого, а не из будущего.', blocks: 'Кубики. Классика, но нет.', ball: 'Мяч как мяч. Никаких путешествий во времени.', pyramid: 'Пирамидка. Древняя, но не из будущего.', light: 'Ночник. Светит, но не подсказывает.' } },
+    '1a': { title: 'Пары', rule: 'Открой все 6 пар. Ходов — не больше лимита: петля не любит долгих раздумий.',
+            hint1: 'Запоминай не картинки, а места: «торт — левый верхний».',
+            hint2: 'Первой открывай карточку, которую ещё не видела. А вторую — ту, что уже видела с такой же картинкой.',
+            brother: 'Брат переворачивает все карточки разом: «Какие правила? Я не видел никаких правил».',
+            win: 'Все пары. Память двенадцатилетки в теле пятилетки — читерство.',
+            bad: 'Ходы кончились. Петля зевнула и перемотала день.' },
+    '1b': { title: 'Пять отличий', rule: 'Два моих рисунка комнаты. Нажимай на отличия на любом из них. Три промаха — и петля решит, что ты гадаешь.',
+            hint1: 'Сравнивай по кусочкам: окно, лампа, стена, цветок, пол.',
+            hint2: 'Солнце в окне, абажур, цветок в горшке, картина на стене и коврик.',
+            brother: 'Брат обводит отличия фломастером прямо на рисунках: «Искусство требует жертв».',
+            win: 'Пять из пяти. Художница из меня была так себе, а вот наблюдательность — ничего.',
+            bad: 'Три промаха. Петля решила, что ты гадаешь.' },
+    '2a': { title: 'Шифр в дневнике', rule: 'В дневнике написано: 20-16-18-20. Каждое число — номер буквы в алфавите. Ё тоже считается.',
+            hint1: 'А — 1, Б — 2, В — 3… Ё — седьмая, Ж — восьмая.',
+            hint2: '20 — это Т. Значит, слово начинается и заканчивается на Т.',
+            brother: 'Брат: «ТОРТ. Этот шифр я знаю наизусть: по нему я всегда ищу торт».',
+            win: 'ТОРТ. Петля явно на что-то намекает.',
+            bad: 'Не то слово. Дневник смотрит с укором.' },
+    '2b': { title: 'Судоку 4×4', rule: 'Цифры 1–4 не повторяются ни в строке, ни в столбце, ни в квадрате 2×2.',
+            hint1: 'В первой строке уже есть 1 и 4, а в правом верхнем квадрате — 4 и 2. Какая цифра встанет третьей в первой строке?',
+            hint2: 'Первая строка — 1 2 3 4. Вторая начинается с 3, третья — с 2.',
+            brother: 'Брат заполняет судоку и важно говорит: «Математика». Хотя это логика.',
+            win: 'Сошлось. Прописи могут нервно курить в сторонке. Нет, не могут, им семь лет.',
+            bad: 'Где-то цифры повторяются.', empty: 'Сначала заполни все клетки.' },
+    '3a': { title: 'Мелодия', rule: 'Повтори мелодию: сначала 3 ноты, потом больше, до 7. Звук не обязателен — у каждой ноты свой цвет.',
+            hint1: 'Кнопка «Ещё раз» — не ошибка. Следи за цветами, а не за звуком.',
+            hint2: 'Вот ноты этого раунда по порядку:',
+            brother: 'Брат играет одним пальцем. Фальшиво, но петля засчитывает — наверное, из жалости.',
+            win: 'Семь нот без ошибок. Пианино на батарейках гордится.',
+            bad: 'Не та нота. Пианино издаёт звук разочарования.', listen: 'Слушай и смотри…', go: 'Твоя очередь', round: 'Раунд' },
+    '3b': { title: 'Лёгкая конфета', rule: 'Из 9 конфет одна легче — в ней записка. Найди её за 2 взвешивания. Нажимай на конфету, чтобы положить её на левую чашу, правую или убрать.',
+            hint1: 'Раздели конфеты на три кучки по три.',
+            hint2: 'Положи 1, 2, 3 налево, а 4, 5, 6 направо. Лёгкая — в более лёгкой кучке (или в 7–9, если весы в равновесии). Потом сравни две конфеты из этой кучки.',
+            brother: 'Брат съедает восемь конфет: «Оставшаяся — лёгкая. Метод надёжный, но невкусный для тебя».',
+            win: 'Нашла. В записке: «Не верь коту». Странно.',
+            bad: 'Не она. Конфета обиделась.', lucky: 'Угадала, но не доказала. Петля не засчитывает везение.',
+            weigh: 'Взвесить', left: 'осталось', pick: 'Выбрать лёгкую', clear: 'Убрать всё с весов', pickNow: 'Нажми на конфету, которая легче.',
+            eq: 'Равновесие', lh: 'Левая чаша легче', rh: 'Правая чаша легче', none: 'На весах пусто.', noMore: 'Взвешивания кончились. Пора выбирать.' },
+    '4a': { title: 'Гирлянда', rule: 'Нажатие переключает лампочку и соседей сверху, снизу, слева и справа. Зажги все. Не больше 15 нажатий.',
+            hint1: 'Нажать одну лампу дважды — то же, что не нажимать. И порядок нажатий не важен.',
+            hint2: 'Пунктиром обведены лампы, на которые нужно нажать по одному разу.',
+            brother: 'Брат выкручивает гирлянду и вкручивает обратно: «Перезагрузка. Работает всегда».',
+            win: 'Все горят. Уютно, как в декабре.',
+            bad: 'Слишком много нажатий. Гирлянда перегрелась, день перемотался.' },
+    '4b': { title: 'Кто съел торт?', rule: 'Правду говорит ровно один. Кто съел торт?',
+            people: [ { id: 'mom', name: 'Мама', said: '«Это папа»' }, { id: 'dad', name: 'Папа', said: '«Это брат»' }, { id: 'bro', name: 'Брат', said: '«Это не я»' }, { id: 'cat', name: 'Кот', said: '«Это не я»' } ],
+            hint1: 'Проверь каждого: если виноват он, сколько человек говорят правду?',
+            hint2: 'Если это папа, правы сразу трое — многовато. Присмотрись к тому, у кого есть усы и хвост.',
+            brother: 'Брат: «Это кот. И я единственный, кто не врал. Запиши где-нибудь».',
+            win: 'Кот. Единственный, кто не соврал, — брат. Запомни этот день.',
+            bad: 'Тогда правду говорит не один. Петля не любит противоречий.' },
+    '5a': { title: 'Песочные часы', rule: 'Отмерь ровно 9 минут часами на 4 и 7 минут. Время идёт, только когда ты нажимаешь «Ждать».',
+            hint1: 'Начни с обоих часов сразу.',
+            hint2: 'Опустеют четырёхминутные — переверни их. Опустеют семиминутные — переверни их. А когда снова опустеют четырёхминутные, ещё раз переверни семиминутные.',
+            brother: 'Брат смотрит на часы в телефоне: «Девять минут. Песок — это прошлый век».',
+            win: 'Ровно девять минут. Песок сдался.',
+            flip4: 'Перевернуть 4', flip7: 'Перевернуть 7', wait: 'Ждать, пока что-то досыплется', passed: 'Прошло', min: 'мин',
+            idle: 'Ничего не сыплется. Переверни часы.', over: (t) => `Прошло ${t} мин. Перебор.`, start: 'Песок ещё не сыплется.' },
+    '5b': { title: 'Замок', rule: 'Код из трёх цифр. На замке нацарапано: «Ты просыпалась здесь шесть раз. Что не менялось? Кружка, окно, штора».',
+            hint1: 'Открой фотоальбом и сравни комнаты.',
+            hint2: 'Цифра на кружке, число шариков за окном, число звёзд на шторе — именно в таком порядке.',
+            brother: 'Брат: «437. Я тоже их считал. Ну как считал — подсмотрел в коде игры».',
+            win: 'Щёлк. 4, 3, 7 — всё это время они были рядом.',
+            bad: 'Замок не открылся. Петля хихикнула.', album: 'Фотоальбом прошлых комнат', open: 'Открыть', photo: (a) => `Мне ${a}`, tapZoom: 'Нажми на фото, чтобы рассмотреть' },
+    'w':  { title: 'Последнее слово', rule: 'Собери слово из шести букв, которые ты заработала.',
+            hint1: 'Это слово про тебя. И немножко про меня.',
+            hint2: 'Начинается на С, заканчивается на А.',
+            brother: 'Брат складывает буквы: «СЕСТРА. Я это слово знаю двенадцать лет».',
+            win: 'СЕСТРА. Петля дрожит.',
+            bad: 'Петля не узнаёт это слово.' },
+    'f':  { title: 'Часы', hint1: 'Что-то не так. Который час?', hint2: 'Посмотри на часы наверху. Попробуй их подвести.',
+            brother: 'Брат подводит часы на минуту вперёд: «Иногда, чтобы выбраться, надо просто дать времени пойти».',
+            plus: '+1 мин', minus: '−1 мин', ok: 'Готово', notYet: 'Время какое-то не то.' }
+  },
+
+  falseFinal: { title: 'С днём рождения!', sub: 'Петля разорвана. Кажется. Ура?', note: 'Конфетти почему-то висит в воздухе.' },
+
+  ending: {
+    dawn: '7:08. За окном светает.',
+    letterTitle: (name) => `С днём рождения, ${name}!`,
+    letter: [
+      'Двенадцать — серьёзная цифра: теперь ты официально слишком взрослая, чтобы я тебя недооценивал (хотя у меня и раньше это плохо получалось).',
+      'Ты только что выбралась из временной петли и вычислила, кто съел торт, — если мне понадобится детектив, я знаю, кому звонить.',
+      'Не спеши становиться совсем взрослой: там очереди, счета и никто не прячет котов по комнатам.',
+      'А вот умной и смешной оставайся — у тебя это получается лучше, чем у меня.',
+      'Подарок за мной, торт тоже — настоящий и под охраной от кота.'
+    ],
+    sign: 'Твой брат',
+    stTime: 'время', stResets: 'перезапусков', stCats: 'котов',
+    share: 'Похвастаться брату',
+    copy: 'Скопировать текст',
+    copied: 'Текст скопирован. Вставь его брату в Telegram.',
+    catBtn: 'Кот хочет что-то сказать',
+    again: 'Начать заново'
+  },
+
+  catScene: [
+    'Кот откашливается.',
+    '«Ладно. Торт съел я».',
+    '«Он стоял на краю стола. Я кот. Ты же понимаешь, это было неизбежно».',
+    '«Брат правда ни при чём. Только не говори ему, что я это признал — он будет невыносим».',
+    '«С днём рождения. Крем был отличный».'
+  ],
+
+  shareText: (time, resets, cats) =>
+`Брат, я выбралась из временной петли! ⏳
+Решила 14 головоломок и выяснила, что торт съел кот.
+Время: ${time}. Перезапусков дня: ${resets}. Найдено котов: ${cats} из 6.
+Ты, кстати, единственный сказал правду. Я в шоке.
+Торта больше нет, так что с тебя подарок 🎁`,
+
+  menu: { title: 'Меню', restart: 'Начать заново', restartQ: 'Начать всю игру заново? Прогресс, буквы и коты пропадут.', yes: 'Да, заново', no: 'Отмена', close: 'Закрыть' },
+  soundOn: 'Звук включён', soundOff: 'Звук выключен'
+};
+
+/* =========================================================
+   Состояние и сохранение
+   ========================================================= */
+const KEY = 'loop707-v1';
+const fresh = () => ({ phase: 'intro', loop: 0, solved: {}, err: {}, resets: 0, cats: [0,0,0,0,0,0], elapsed: 0, sound: false, done: false, falseT: 0 });
+let S = load();
+function load(){ try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.solved) return Object.assign(fresh(), s); } catch(e){} return fresh(); }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = (s, r = document) => r.querySelector(s);
+const sisName = () => TEXTS.sisterName.trim() || TEXTS.call;
+const rnd = (n) => Math.floor(Math.random() * n);
+const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const esc = (s) => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* таймер: считаем только пока вкладка видна и игра не окончена */
+let lastTick = Date.now();
+setInterval(() => { const now = Date.now(); if (!document.hidden && S.phase !== 'intro' && !S.done) { S.elapsed += Math.min(now - lastTick, 5000); } lastTick = now; save(); }, 1000);
+document.addEventListener('visibilitychange', () => { lastTick = Date.now(); save(); });
+const fmtTime = (ms) => { const s = Math.floor(ms / 1000); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
+
+/* =========================================================
+   Звук (выключен по умолчанию)
+   ========================================================= */
+let AC = null;
+function tone(f, d = .18, type = 'sine', v = .12, when = 0){
+  if (!S.sound) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const t = AC.currentTime + when, o = AC.createOscillator(), g = AC.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .02); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d + .05);
+  } catch(e){}
+}
+const sfx = {
+  click: () => tone(660, .06, 'triangle', .06),
+  good: () => { tone(523, .14); tone(659, .14, 'sine', .12, .1); tone(784, .22, 'sine', .12, .2); },
+  bad: () => { tone(220, .25, 'sawtooth', .05); },
+  warp: () => { if (!S.sound) return; [523, 659, 784, 1047].forEach((f, i) => tone(f, .5, 'sine', .05, i * .12)); tone(130, 1.4, 'triangle', .05); },
+  rew: () => { if (!S.sound) return; for (let i = 0; i < 8; i++) tone(900 - i * 90, .07, 'square', .03, i * .08); },
+  win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .3, 'triangle', .1, i * .12))
+};
+
+/* =========================================================
+   Рисование комнаты (SVG)
+   ========================================================= */
+const PAL = [
+  { wall:'#F6D46B', wall2:'#EFC04F', dots:'#F9E3A0', floor:'#DE9E5C', floor2:'#C7854A', bed:'#2E8FC4', blanket:'#E8603F', cur:'#2FA39A', curD:'#23847C', rug:'#5DB36A', rug2:'#4A9A57', table:'#E28C3A', sky1:'#9FD6F0', sky2:'#FFE2B0', glow:.34 },
+  { wall:'#F3C98A', wall2:'#E8B56C', dots:'#F8DDB4', floor:'#D99A5E', floor2:'#C0814A', bed:'#3A86B8', blanket:'#E0733F', cur:'#3D9E96', curD:'#2E827B', rug:'#6AAE73', rug2:'#58975F', table:'#D88A43', sky1:'#A6D7EE', sky2:'#FFE0B5', glow:.31 },
+  { wall:'#A9D6BE', wall2:'#93C6AB', dots:'#C3E4D2', floor:'#D29A63', floor2:'#B9824F', bed:'#3F7FA8', blanket:'#E5A33B', cur:'#E07B4F', curD:'#C5643B', rug:'#4F8FB0', rug2:'#40789A', table:'#C98C53', sky1:'#ABD6EA', sky2:'#FCE1BC', glow:.28 },
+  { wall:'#A7CFDC', wall2:'#92BECD', dots:'#C3DFE8', floor:'#C9965F', floor2:'#B07F4D', bed:'#E39A3B', blanket:'#2F7F86', cur:'#E2A548', curD:'#C88A32', rug:'#D9775B', rug2:'#BF6248', table:'#BE8A57', sky1:'#B2D8E8', sky2:'#FBE3C4', glow:.26 },
+  { wall:'#CFC7A6', wall2:'#BDB492', dots:'#DCD6BD', floor:'#B98D62', floor2:'#A07652', bed:'#5E7F8C', blanket:'#B5643F', cur:'#7E8F6A', curD:'#677656', rug:'#8E6E5A', rug2:'#7A5D4B', table:'#9C7552', sky1:'#BCD4DE', sky2:'#F3DFC6', glow:.23 },
+  { wall:'#C6CFCB', wall2:'#B3BDB8', dots:'#D6DDDA', floor:'#AD8D6E', floor2:'#977A5E', bed:'#6F7F8C', blanket:'#D1C5B2', cur:'#8A9A92', curD:'#74837C', rug:'#9AA39C', rug2:'#858E87', table:'#8E7560', sky1:'#C2D3DC', sky2:'#EBDCCB', glow:.2 }
+];
+function starPath(cx, cy, r, r2 = r * .45, rot = -90){
+  let d = '';
+  for (let i = 0; i < 10; i++){ const a = (rot + i * 36) * Math.PI / 180, rr = i % 2 ? r2 : r; d += (i ? 'L' : 'M') + (cx + rr * Math.cos(a)).toFixed(1) + ',' + (cy + rr * Math.sin(a)).toFixed(1); }
+  return d + 'Z';
+}
+function catSVG(x, y, s, i, live, found){
+  const c = '#2E2925';
+  let body;
+  if (i === 1) body = `<path d="M0,0 C-6,-10 4,-18 -2,-28 C-5,-33 2,-36 4,-31 C8,-22 0,-12 6,0Z" fill="${c}"/>`;
+  else body = `<g><path d="M-9,1 C-12,-8 -10,-15 -6.5,-18.5 L-8.5,-27 L-3,-21.8 C-1,-22.6 1,-22.6 3,-21.8 L8.5,-27 L6.5,-18.5 C10,-15 12,-8 9,1 Z" fill="${c}"/><path d="M8.5,0 C17,1 18,-8 13.5,-11" stroke="${c}" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="-2.6" cy="-17" rx="1.3" ry="1" fill="#E9C46A"/><ellipse cx="2.6" cy="-17" rx="1.3" ry="1" fill="#E9C46A"/></g>`;
+  const t = live && !found ? `<circle cx="0" cy="-12" r="19" fill="transparent" class="catT" data-cat="${i}"/>` : '';
+  return `<g transform="translate(${x},${y}) scale(${s})">${body}${t}</g>`;
+}
+function roomSVG(L, mode = 'live'){
+  const P = PAL[L], live = mode === 'live', glitch = L === 5 && live, dawn = mode === 'dawn';
+  const id = 'r' + L + mode;
+  const find = live && L === 0 ? ' findable' : '';
+  let s = `<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Комната">
+  <defs>
+    <linearGradient id="${id}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${P.wall}"/><stop offset="1" stop-color="${P.wall2}"/></linearGradient>
+    <linearGradient id="${id}f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${P.floor}"/><stop offset="1" stop-color="${P.floor2}"/></linearGradient>
+    <linearGradient id="${id}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${dawn ? '#F7C77A' : P.sky1}"/><stop offset="1" stop-color="${dawn ? '#FFE9B8' : P.sky2}"/></linearGradient>
+    <linearGradient id="${id}b" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF6D8" stop-opacity="${dawn ? .55 : P.glow}"/><stop offset="1" stop-color="#FFF6D8" stop-opacity="0"/></linearGradient>
+    <radialGradient id="${id}n" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFE9A6" stop-opacity=".9"/><stop offset="1" stop-color="#FFE9A6" stop-opacity="0"/></radialGradient>
+    <filter id="${id}bl" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3"/></filter>
+    <pattern id="${id}p" width="18" height="10" patternUnits="userSpaceOnUse"><rect width="9" height="10" fill="${P.dots}" opacity=".45"/><rect x="9" width=".6" height="10" fill="#000" opacity=".05"/></pattern>
+    <filter id="${id}gr" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="table" tableValues="0 .5"/></feComponentTransfer></filter>
+    <filter id="${id}ds" x="-10%" y="-10%" width="125%" height="130%"><feDropShadow dx="1.5" dy="3" stdDeviation="2.6" flood-color="#1a1008" flood-opacity=".32"/></filter>
+    <filter id="${id}soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7"/></filter>
+    <radialGradient id="${id}v" cx=".5" cy=".46" r=".72"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#05070a" stop-opacity=".62"/></radialGradient>
+    <linearGradient id="${id}ao" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1008" stop-opacity=".28"/><stop offset="1" stop-color="#1a1008" stop-opacity="0"/></linearGradient>
+    <linearGradient id="${id}ce" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d0f12" stop-opacity=".35"/><stop offset="1" stop-color="#0d0f12" stop-opacity="0"/></linearGradient>
+    <pattern id="${id}g" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#7C8A8F"/><rect width="3" height="2" fill="#E8ECEE"/><rect x="3" y="3" width="3" height="1" fill="#2E3A40"/><rect x="1" y="4" width="2" height="2" fill="#B9C5C9"/></pattern>
+  </defs>
+  <rect width="400" height="206" fill="url(#${id}w)"/><rect width="400" height="206" fill="url(#${id}p)" opacity=".6"/>
+  <rect y="200" width="400" height="8" fill="#F4EEE2" opacity=".9"/>
+  <rect y="206" width="400" height="94" fill="url(#${id}f)"/>
+  <rect y="206" width="400" height="26" fill="url(#${id}ao)"/><rect width="400" height="70" fill="url(#${id}ce)"/>
+  ${[230,252,276].map(y => `<line x1="0" y1="${y}" x2="400" y2="${y}" stroke="${P.floor2}" stroke-width="1.2" opacity=".6"/>`).join('')}
+  ${[60,150,250,330].map((x,k) => `<line x1="${x}" y1="${k%2?206:230}" x2="${x}" y2="${k%2?230:252}" stroke="${P.floor2}" stroke-width="1.2" opacity=".6"/>`).join('')}`;
+
+  /* окно: небо, солнце, 3 шарика */
+  s += `<g><rect x="262" y="34" width="100" height="104" rx="4" fill="url(#${id}s)"/>
+    <g class="${dawn ? 'sunUp' : ''}" ${dawn ? 'id="sun"' : ''}><circle cx="${dawn ? 336 : 340}" cy="${dawn ? 70 : 118}" r="13" fill="#FFF1C4" opacity=".95"/></g>
+    <ellipse cx="290" cy="${dawn ? 60 : 64}" rx="16" ry="5" fill="#fff" opacity=".7"/><ellipse cx="335" cy="48" rx="12" ry="4" fill="#fff" opacity=".6"/>
+    <path d="M262,128 Q290,118 312,126 T362,122 L362,138 L262,138Z" fill="#9BB89A" opacity=".7"/>
+    ${[[285,78,'#E0533A'],[307,64,'#F2C230'],[330,82,'#2F86C8']].map(([x,y,c]) => `<g><path d="M${x},${y+12} Q${x-3},${y+26} ${x+2},${y+40}" stroke="#55606A" stroke-width=".8" fill="none"/><ellipse cx="${x}" cy="${y}" rx="8.5" ry="10.5" fill="${c}"/><ellipse cx="${x-3}" cy="${y-4}" rx="2.2" ry="3.2" fill="#fff" opacity=".55"/><path d="M${x-2},${y+10} L${x+2},${y+10} L${x},${y+13}Z" fill="${c}"/></g>`).join('')}
+    <rect x="262" y="34" width="100" height="104" rx="4" fill="none" stroke="#FBF7EF" stroke-width="7"/>
+    <line x1="312" y1="34" x2="312" y2="138" stroke="#FBF7EF" stroke-width="5"/><line x1="262" y1="86" x2="362" y2="86" stroke="#FBF7EF" stroke-width="5"/>
+    <rect x="254" y="138" width="116" height="7" rx="2" fill="#F4EEE2"/></g>`;
+  /* световой луч */
+  s += `<polygon points="262,40 362,40 300,300 90,300" fill="url(#${id}b)" filter="url(#${id}soft)" pointer-events="none"/>`;
+  if (live) s += `<g class="dust" pointer-events="none">${Array.from({length: 16}, (_, k) => { const t = (k * 37 % 100) / 100, y = 60 + (k * 53 % 220), l = 262 - 172 * (y - 40) / 260, r = 362 - 62 * (y - 40) / 260, x = l + t * (r - l); return `<circle cx="${x.toFixed(1)}" cy="${y}" r="${(0.6 + (k % 3) * .35).toFixed(2)}" fill="#FFF6D8" style="animation-delay:-${(k * .7).toFixed(1)}s"/>`; }).join('')}</g>`;
+  /* штора со звёздами (7 шт.) и правая штора */
+  const stars = [[250,48],[244,64],[252,80],[245,97],[252,113],[244,130],[251,147]];
+  s += `<rect x="230" y="22" width="166" height="5" rx="2" fill="#8C7A66"/>
+   <path d="M236,26 L264,26 L262,160 Q252,166 240,160 Q234,90 236,26Z" fill="${P.cur}"/>
+   <path d="M244,28 Q246,90 243,160" stroke="${P.curD}" stroke-width="2" fill="none" opacity=".6"/>
+   ${stars.map(([x,y]) => `<path d="${starPath(x,y,4.6)}" fill="#FFF3C4"/>`).join('')}
+   <path d="M362,26 L392,26 Q396,90 390,160 Q378,166 366,160 Q360,90 362,26Z" fill="${P.cur}"/>
+   <path d="M378,28 Q380,90 378,160" stroke="${P.curD}" stroke-width="2" fill="none" opacity=".6"/>`;
+  /* коврик */
+  s += `<ellipse cx="205" cy="268" rx="118" ry="22" fill="${P.rug}"/><ellipse cx="205" cy="268" rx="96" ry="15" fill="none" stroke="${P.rug2}" stroke-width="4" stroke-dasharray="10 7"/>`;
+  /* полка над кроватью */
+  s += `<g filter="url(#${id}ds)">`;
+  s += `<rect x="26" y="76" width="118" height="6" rx="2" fill="#9A7350"/><rect x="26" y="82" width="118" height="3" fill="#000" opacity=".1"/>`;
+  /* кровать */
+  const bedY = 162;
+  s += `<ellipse cx="85" cy="230" rx="78" ry="8" fill="#000" opacity=".14" filter="url(#${id}bl)"/>
+   <rect x="14" y="${L === 0 ? 112 : 122}" width="16" height="112" rx="5" fill="#8C6A4C"/>
+   <rect x="22" y="${bedY}" width="134" height="40" rx="10" fill="${P.bed}"/>
+   <rect x="22" y="${bedY - 6}" width="134" height="18" rx="9" fill="#FBF7EF"/>
+   <path d="M60,${bedY - 4} L156,${bedY - 4} L156,${bedY + 30} Q120,${bedY + 40} 60,${bedY + 28}Z" fill="${P.blanket}"/>
+   <rect x="30" y="${bedY - 14}" width="36" height="18" rx="8" fill="#FFFDF7"/>
+   <rect x="148" y="${bedY + 8}" width="12" height="64" rx="4" fill="#8C6A4C"/>`;
+  if (L === 0) s += Array.from({length: 7}, (_, k) => `<rect x="${40 + k * 16}" y="${bedY - 34}" width="4" height="30" rx="2" fill="#F4EEE2"/>`).join('') + `<rect x="32" y="${bedY - 38}" width="122" height="6" rx="3" fill="#F4EEE2"/>`;
+  /* стол и кружка с цифрой 4 */
+  s += `<ellipse cx="200" cy="232" rx="44" ry="6" fill="#000" opacity=".14" filter="url(#${id}bl)"/>
+   <rect x="160" y="178" width="80" height="8" rx="3" fill="${P.table}"/>
+   <rect x="166" y="186" width="6" height="44" rx="2" fill="${P.table}"/><rect x="228" y="186" width="6" height="44" rx="2" fill="${P.table}"/>
+   <g><path d="M212,162 q10,2 8,9 q-2,6 -8,4" stroke="#F7F3EA" stroke-width="3" fill="none"/><rect x="194" y="158" width="20" height="20" rx="3" fill="#F7F3EA"/><rect x="194" y="158" width="20" height="4" rx="2" fill="#E2D9C8"/>
+   <text x="204" y="175" text-anchor="middle" font-family="system-ui,Arial" font-weight="800" font-size="13" fill="#D9573B">4</text></g>`;
+  /* лампа/ночник */
+  if (L === 0){
+    s += `<g class="${find}" data-find="light"><circle cx="176" cy="216" r="22" fill="url(#${id}n)"/><circle cx="176" cy="218" r="9" fill="#FFE9A6"/><path d="M172,212 a7,7 0 1,0 8,10 a5.5,5.5 0 1,1 -8,-10Z" fill="#F2C230"/><rect x="170" y="226" width="12" height="4" rx="2" fill="#E2D9C8"/></g>`;
+  } else {
+    s += `<g><rect x="172" y="170" width="3" height="9" fill="#555"/><path d="M164,154 L184,154 L180,140 L168,140Z" fill="${L < 3 ? '#2F86C8' : L < 5 ? '#E2A548' : '#D1C5B2'}"/><ellipse cx="174" cy="178" rx="9" ry="2.5" fill="#555"/></g>`;
+  }
+
+  /* предметы по возрастам */
+  if (L === 0){
+    s += `<g class="${find}" data-find="bunny"><ellipse cx="128" cy="${bedY - 12}" rx="11" ry="9" fill="#EDE6DA"/><ellipse cx="122" cy="${bedY - 28}" rx="3.5" ry="11" fill="#EDE6DA"/><ellipse cx="134" cy="${bedY - 28}" rx="3.5" ry="11" fill="#EDE6DA"/><circle cx="128" cy="${bedY - 18}" r="8" fill="#F4EFE6"/><circle cx="125" cy="${bedY - 19}" r="1.3" fill="#333"/><circle cx="131" cy="${bedY - 19}" r="1.3" fill="#333"/></g>
+     <g class="${find}" data-find="blocks"><rect x="64" y="244" width="22" height="22" rx="3" fill="#E8603F"/><rect x="88" y="248" width="18" height="18" rx="3" fill="#2E8FC4"/><rect x="74" y="226" width="18" height="18" rx="3" fill="#5DB36A" transform="rotate(-8 83 235)"/><text x="75" y="260" font-size="12" font-weight="800" fill="#fff" text-anchor="middle">А</text><text x="97" y="262" font-size="10" font-weight="800" fill="#fff" text-anchor="middle">Б</text></g>
+     <g class="${find}" data-find="ball"><circle cx="330" cy="262" r="15" fill="#F2C230"/><path d="M315,262 a15,15 0 0,0 30,0" fill="#E8603F"/><ellipse cx="325" cy="255" rx="4" ry="2.5" fill="#fff" opacity=".6"/></g>
+     <g class="${find}" data-find="pyramid"><rect x="276" y="250" width="4" height="10" fill="#8C6A4C"/><ellipse cx="278" cy="258" rx="14" ry="5" fill="#2E8FC4"/><ellipse cx="278" cy="251" rx="11" ry="4.5" fill="#5DB36A"/><ellipse cx="278" cy="244" rx="8" ry="4" fill="#F2C230"/><ellipse cx="278" cy="238" rx="5" ry="3" fill="#E8603F"/></g>
+     <g><rect x="34" y="58" width="16" height="18" rx="3" fill="#E8603F"/><circle cx="66" cy="68" r="8" fill="#2E8FC4"/><rect x="80" y="62" width="14" height="14" rx="2" fill="#5DB36A"/></g>
+     <g class="${find}" data-find="diary"><rect x="104" y="54" width="26" height="22" rx="2" fill="#24435C"/><rect x="104" y="54" width="4" height="22" fill="#1A3245"/><text x="119" y="68" font-size="7" font-weight="800" fill="#F3E8D6" text-anchor="middle">6 кл</text></g>`;
+  }
+  if (L === 1){
+    s += `<g transform="rotate(-4 175 70)"><rect x="152" y="42" width="44" height="34" fill="#fff"/><circle cx="166" cy="54" r="7" fill="#F2C230"/><path d="M178,70 L186,56 L194,70Z" fill="#2E8FC4"/><path d="M154,72 Q170,66 194,72" stroke="#5DB36A" stroke-width="3" fill="none"/></g>
+     <g transform="rotate(5 70 40)"><rect x="40" y="18" width="40" height="32" fill="#fff"/><path d="M46,44 L60,30 L74,44Z" fill="#E8603F"/><rect x="52" y="36" width="16" height="10" fill="#E8603F"/><path d="M48,26 q4,-4 8,0 t8,0" stroke="#2E8FC4" stroke-width="2" fill="none"/></g>
+     <g transform="rotate(-6 110 40)"><rect x="92" y="22" width="34" height="30" fill="#fff"/><circle cx="102" cy="34" r="4" fill="#333"/><path d="M102,38 L102,48 M96,42 L108,42" stroke="#333" stroke-width="2"/><circle cx="116" cy="36" r="4" fill="#333"/><path d="M116,40 L116,48" stroke="#333" stroke-width="2"/></g>
+     <g><ellipse cx="220" cy="176" rx="7" ry="4" fill="#5DB36A"/><circle cx="224" cy="170" r="4" fill="#E8603F"/><ellipse cx="184" cy="176" rx="6" ry="3" fill="#2E8FC4"/><path d="M178,176 q4,-8 8,0" stroke="#F2C230" stroke-width="3" fill="none"/></g>
+     <g>${['#E8603F','#2E8FC4','#F2C230','#5DB36A'].map((c,k) => `<rect x="${300 + k * 9}" y="${262 - k * 2}" width="22" height="4" rx="2" fill="${c}" transform="rotate(${-20 + k * 12} ${310 + k * 9} ${264})"/>`).join('')}</g>`;
+  }
+  if (L === 2){
+    s += `<g><ellipse cx="320" cy="262" rx="26" ry="5" fill="#000" opacity=".15"/><rect x="298" y="216" width="46" height="46" rx="10" fill="#C2492E"/><rect x="304" y="236" width="34" height="20" rx="5" fill="#A83E26"/><path d="M306,218 Q321,198 336,218" stroke="#6B2A1A" stroke-width="4" fill="none"/><rect x="315" y="240" width="12" height="4" rx="2" fill="#F2C230"/></g>
+     <g><rect x="208" y="172" width="26" height="6" fill="#F7F3EA"/><path d="M211,174 q3,-2 6,0 t6,0 t6,0" stroke="#2E5A86" stroke-width="1" fill="none"/></g>
+     <g><circle cx="66" cy="64" r="10" fill="#4F8FB0"/><path d="M58,62 q8,-6 16,2" stroke="#5DB36A" stroke-width="3" fill="none"/><rect x="64" y="74" width="4" height="4" fill="#8C6A4C"/><rect x="88" y="56" width="10" height="20" fill="#E5A33B"/><rect x="100" y="60" width="8" height="16" fill="#3F7FA8"/></g>
+     <g transform="rotate(-3 170 60)"><rect x="152" y="40" width="52" height="38" fill="#fff"/><text x="178" y="56" font-size="8" fill="#2E5A86" text-anchor="middle" font-style="italic">Мама мыла</text><text x="178" y="68" font-size="8" fill="#2E5A86" text-anchor="middle" font-style="italic">раму</text></g>`;
+  }
+  if (L === 3){
+    s += `<g><ellipse cx="300" cy="266" rx="40" ry="5" fill="#000" opacity=".15"/><rect x="262" y="232" width="76" height="32" rx="6" fill="#E39A3B"/><rect x="268" y="240" width="64" height="18" rx="2" fill="#fff"/>${Array.from({length: 7}, (_, k) => `<line x1="${277 + k * 9}" y1="240" x2="${277 + k * 9}" y2="258" stroke="#999" stroke-width=".8"/>`).join('')}${[0,1,3,4,5].map(k => `<rect x="${274 + k * 9}" y="240" width="5" height="10" fill="#333"/>`).join('')}${['#E0533A','#F2C230','#5DB36A','#2F86C8','#E2A548'].map((c,k) => `<circle cx="${272 + k * 13}" cy="236" r="2.5" fill="${c}"/>`).join('')}</g>
+     <g>${[[40,180,'#E0533A'],[56,196,'#2F86C8'],[120,184,'#F2C230'],[150,150,'#5DB36A'],[226,196,'#E0533A'],[30,130,'#F2C230']].map(([x,y,c]) => `<circle cx="${x}" cy="${y}" r="5" fill="${c}" stroke="#fff" stroke-width="1.5"/>`).join('')}<path d="M100,190 l4,-8 l-2,6 l5,0 l-4,8 l2,-6z" fill="#F2C230" stroke="#fff" stroke-width=".8"/></g>
+     <g><rect x="36" y="60" width="14" height="16" rx="2" fill="#2F7F86"/><rect x="54" y="56" width="10" height="20" fill="#E39A3B"/><circle cx="84" cy="68" r="8" fill="#E0533A"/></g>
+     <g transform="rotate(2 180 60)"><rect x="152" y="40" width="50" height="36" fill="#fff"/><path d="M160,60 q6,-12 12,0 t12,0 t12,0" stroke="#2F7F86" stroke-width="2.5" fill="none"/><circle cx="170" cy="50" r="2" fill="#333"/><circle cx="186" cy="66" r="2" fill="#333"/></g>`;
+  }
+  if (L === 4){
+    s += `<path d="M10,22 Q110,46 228,22" stroke="#55606A" stroke-width="1" fill="none"/>${Array.from({length: 11}, (_, k) => { const x = 18 + k * 20, y = 22 + Math.sin(k / 10 * Math.PI) * 18; return `<circle cx="${x}" cy="${y + 4}" r="3.4" fill="#FFD76E" class="${live ? 'flick' : ''}" style="animation-delay:${k * .2}s"/>`; }).join('')}
+     <g><rect x="150" y="44" width="76" height="56" rx="3" fill="#B98B5E"/><rect x="153" y="47" width="70" height="50" fill="#D2A878"/>
+       <rect x="158" y="52" width="16" height="14" fill="#fff"/><rect x="200" y="50" width="18" height="16" fill="#FFF3C4"/><rect x="176" y="74" width="20" height="16" fill="#fff"/><rect x="158" y="78" width="12" height="12" fill="#CFE3EE"/>
+       <path d="M166,58 L209,57 L186,82 L164,84" stroke="#C0392B" stroke-width="1.2" fill="none"/><circle cx="166" cy="58" r="1.6" fill="#C0392B"/><circle cx="209" cy="57" r="1.6" fill="#C0392B"/><circle cx="186" cy="82" r="1.6" fill="#C0392B"/><text x="209" y="62" font-size="6" text-anchor="middle" fill="#333">?</text></g>
+     <g><rect x="210" y="162" width="22" height="6" fill="#5E7F8C"/><rect x="212" y="156" width="20" height="6" fill="#B5643F"/><rect x="209" y="150" width="22" height="6" fill="#7E8F6A"/></g>
+     <g><rect x="34" y="54" width="8" height="22" fill="#5E7F8C"/><rect x="43" y="58" width="7" height="18" fill="#B5643F"/><rect x="51" y="52" width="9" height="24" fill="#7E8F6A"/><rect x="61" y="56" width="7" height="20" fill="#9C7552"/><rect x="69" y="60" width="8" height="16" fill="#5E7F8C"/></g>
+     <g><rect x="330" y="246" width="34" height="8" fill="#5E7F8C"/><rect x="332" y="238" width="30" height="8" fill="#B5643F"/></g>`;
+  }
+  if (L === 5){
+    s += `<g><rect x="150" y="38" width="48" height="66" fill="#E9E2D3"/><rect x="154" y="42" width="40" height="40" fill="#8A9A92"/><circle cx="174" cy="60" r="10" fill="#D1C5B2"/><rect x="156" y="88" width="30" height="3" fill="#74837C"/><rect x="156" y="94" width="20" height="3" fill="#74837C"/></g>
+     <g><path d="M120,${bedY - 18} q10,-14 20,0" stroke="#3B4248" stroke-width="3" fill="none"/><rect x="116" y="${bedY - 20}" width="7" height="10" rx="3" fill="#3B4248"/><rect x="137" y="${bedY - 20}" width="7" height="10" rx="3" fill="#3B4248"/></g>
+     <g><path d="M222,178 L218,162 L234,162 L230,178Z" fill="#B5856A"/><path d="M226,162 q-10,-14 -4,-22 M226,162 q2,-18 10,-20 M226,162 q-2,-10 -10,-8" stroke="#6F8F6A" stroke-width="3" fill="none"/></g>
+     <g><rect x="34" y="56" width="22" height="20" rx="2" fill="#D1C5B2"/><rect x="60" y="60" width="8" height="16" fill="#6F7F8C"/><rect x="70" y="58" width="8" height="18" fill="#8E7560"/><circle cx="100" cy="68" r="8" fill="#9AA39C"/></g>`;
+  }
+  /* коты (по одному на комнату) */
+  const catPos = [[112,226,.85],[246,168,1],[321,214,.75],[128,74,.8],[220,150,.7],[200,222,.75]];
+  if (mode !== 'dawn'){ const [cx, cy, cs] = catPos[L]; s += catSVG(cx, cy, cs, L, live, S.cats[L]); }
+  s += `</g>`;
+  /* помехи в 12 лет: кружка, окно, штора */
+  if (glitch){
+    s += `<g class="glitch" pointer-events="none"><rect x="190" y="154" width="28" height="26" fill="url(#${id}g)"/><rect x="258" y="30" width="108" height="112" fill="url(#${id}g)" opacity=".97"/><rect x="232" y="24" width="34" height="140" fill="url(#${id}g)"/></g>`;
+  }
+  /* мягкий тёплый свет поверх */
+  s += `<rect width="400" height="300" fill="#FFB86B" opacity="${dawn ? .12 : .05}" pointer-events="none"/>`;
+  s += `<rect width="400" height="300" fill="url(#${id}v)" pointer-events="none"/><rect width="400" height="300" filter="url(#${id}gr)" opacity=".22" style="mix-blend-mode:overlay" pointer-events="none"/>`;
+  if (dawn) s += `<rect id="dawnVeil" class="dawnSky" pointer-events="none" width="400" height="300" fill="#1E2833" opacity=".55"/>`;
+  return s + `</svg>`;
+}
+
+/* =========================================================
+   Каркас: шапка, экраны, лист с задачей
+   ========================================================= */
+const screen = $('#screen');
+const ICON_SND_OFF = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>', ICON_SND_ON = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19.5 5.5a9 9 0 0 1 0 13"/></svg>';
+function setBar(){
+  const L = S.loop, phase = S.phase;
+  $('#clockBtn').textContent = S.done ? '7:08' : '7:07';
+  $('#clockBtn').classList.toggle('live', phase === 'false');
+  let a = '';
+  if (phase === 'room') a = `${TEXTS.loops[L].age}<small>петля ${L + 1} из 6</small>`;
+  else if (phase === 'word' || phase === 'false') a = `12 лет<small>финал</small>`;
+  else if (phase === 'end') a = `12 лет<small>петля разорвана</small>`;
+  $('#ageLbl').innerHTML = a;
+  const got = lettersGot();
+  $('#letters').innerHTML = phase === 'intro' ? '' : TEXTS.loops.map((l, i) => `<span class="tile ${i < got.length ? '' : 'empty'}">${i < got.length ? l.letter : ''}</span>`).join('');
+  $('#soundBtn').innerHTML = S.sound ? ICON_SND_ON : ICON_SND_OFF;
+}
+function lettersGot(){ const n = S.phase === 'room' ? S.loop : 6; return TEXTS.loops.slice(0, n).map(l => l.letter); }
+function render(){
+  setBar(); closeSheet(true); stopFinalTimers();
+  if (S.phase === 'intro') return renderIntro();
+  if (S.phase === 'room'){ renderRoom(); if (S.solved[S.loop + 'a'] && S.solved[S.loop + 'b']) setTimeout(loopUp, 600); return; }
+  if (S.phase === 'word') return renderWord();
+  if (S.phase === 'false') return renderFalse();
+  if (S.phase === 'end') return renderEnd();
+}
+function renderIntro(){
+  const I = TEXTS.intro;
+  screen.innerHTML = `<div class="intro"><div class="kicker">петля · день рождения</div><h1>${esc(I.title).replace(':', '<span class="colon">:</span>')}</h1>${I.lines.map(l => `<p>${esc(l)}</p>`).join('')}<button class="big" id="go">${I.start}</button></div>`;
+  $('#go').onclick = () => { sfx.click(); S.phase = 'room'; S.loop = 0; save(); rewindFx(() => render(), true); };
+}
+let wokeLoop = -1;
+function renderRoom(){
+  const L = S.loop, T = TEXTS.loops[L], ids = [L + 'a', L + 'b'];
+  const wake = wokeLoop !== L; wokeLoop = L;
+  const kc = S.cats.reduce((a, b) => a + b, 0);
+  screen.innerHTML = `<div class="scene ${wake ? 'wake' : ''}" id="scene">${roomSVG(L)}</div>
+   <div class="say ${wake ? 'type' : ''}" id="say">${esc(T.enter)}</div>
+   <div class="tasks">${ids.map((id, k) => { const P = TEXTS.puzzles[id], done = S.solved[id]; return `<button class="task ${done ? 'done' : ''}" data-p="${id}"><span class="n">${done ? '✓' : k + 1}</span><span><span class="t">${esc(P.title)}</span><br><span class="d">${done ? 'Решено' : esc(P.rule.split('.')[0]) + '.'}</span></span></button>`; }).join('')}</div>
+   <div class="cats">${kc ? esc(TEXTS.catsLine(kc)) : ''}</div>`;
+  screen.querySelectorAll('.task').forEach(b => b.onclick = () => { if (S.solved[b.dataset.p]) return; sfx.click(); openPuzzle(b.dataset.p); });
+  bindScene();
+}
+function bindScene(){
+  const sc = $('#scene'); if (!sc) return;
+  sc.onclick = (e) => {
+    const c = e.target.closest('[data-cat]');
+    if (c){ const i = +c.dataset.cat; if (!S.cats[i]){ S.cats[i] = 1; save(); sfx.good(); toast(TEXTS.catFound[S.cats.reduce((a,b)=>a+b,0) - 1] + ' ' + TEXTS.catsLine(S.cats.reduce((a,b)=>a+b,0))); c.remove(); const cl = $('.cats'); if (cl) cl.textContent = TEXTS.catsLine(S.cats.reduce((a,b)=>a+b,0)); } return; }
+    const f = e.target.closest('[data-find]');
+    if (f && findMode) findMode(f.dataset.find);
+  };
+}
+let findMode = null;
+
+/* лист с задачей */
+const sheet = $('#sheet'), veil = $('#veil'), sheetBody = $('#sheetBody');
+let curId = null, curApi = null;
+function openSheet(){ sheet.classList.add('on'); veil.classList.add('on'); sheet.scrollTop = 0; }
+function closeSheet(silent){ sheet.classList.remove('on'); veil.classList.remove('on'); if (curApi && curApi.cleanup) curApi.cleanup(); if (!silent) {} curId = null; curApi = null; }
+$('#sheetX').onclick = () => closeSheet(); veil.onclick = () => closeSheet();
+
+function hintBlock(id){
+  const P = TEXTS.puzzles[id], e = S.err[id] || 0;
+  let h = '';
+  if (e >= 2) h += `<div class="hint"><b>${TEXTS.hintTitle}:</b> ${esc(P.hint1)}</div>`;
+  if (e >= 3) h += `<div class="hint"><b>${TEXTS.hint2Title}:</b> ${esc(P.hint2)}<span id="hintExtra"></span></div>`;
+  if (e >= 4) h += `<button class="big bro" id="broBtn">${TEXTS.callBrother}</button>`;
+  return h;
+}
+function openPuzzle(id){
+  closeSheet(true);
+  const P = TEXTS.puzzles[id];
+  curId = id;
+  if (id === '0b'){ return startFind(); }
+  sheetBody.innerHTML = `<h2>${esc(P.title)}</h2><p class="rule">${esc(P.rule)}</p><div id="pz"></div><div class="fb" id="fb"></div><div id="hints">${hintBlock(id)}</div>`;
+  openSheet();
+  const api = makeApi(id);
+  curApi = api;
+  PUZ[id](api, $('#pz'));
+  const bb = $('#broBtn'); if (bb) bb.onclick = () => brother(id);
+}
+function makeApi(id){
+  const api = {
+    id,
+    fb(msg, cls = ''){ const f = $('#fb'); if (f){ f.textContent = msg; f.className = 'fb ' + cls; } },
+    win(){ solve(id); },
+    fail(msg){ fail(id, msg); },
+    err: () => S.err[id] || 0,
+    cleanup: null
+  };
+  return api;
+}
+function brother(id){
+  const P = TEXTS.puzzles[id];
+  sfx.click();
+  modal(`<h3>${TEXTS.callBrother}</h3><p>${esc(P.brother)}</p><button class="big" id="mOk">Спасибо, брат</button>`, () => { $('#mOk').onclick = () => { closeModal(); if (id === 'f') return breakLoop(); if (id === 'w') return solveWord(); solve(id); }; });
+}
+function solve(id){
+  if (S.solved[id]) return;
+  S.solved[id] = true; save(); sfx.good();
+  const P = TEXTS.puzzles[id];
+  closeSheet(true); findMode = null;
+  const L = S.loop;
+  renderRoom(); toast(P.win, 2200);
+  if (S.solved[L + 'a'] && S.solved[L + 'b']) setTimeout(() => loopUp(), 1600);
+}
+function fail(id, msg){
+  S.err[id] = (S.err[id] || 0) + 1; S.resets++; save(); sfx.bad();
+  const keep = id;
+  closeSheet(true); findMode = null;
+  rewindFx(() => {
+    if (S.phase === 'room') renderRoom(); else render();
+    toast((msg ? msg + ' ' : '') + TEXTS.rewind, 3200);
+    if (keep !== '0b') setTimeout(() => openPuzzle(keep), 350); else setTimeout(() => openPuzzle('0b'), 350);
+  });
+}
+function loopUp(){
+  const L = S.loop, T = TEXTS.loops[L];
+  toast(T.done + ' ' + TEXTS.gotLetter + T.letter, 3000);
+  const to = L < 5 ? TEXTS.loops[L + 1].age : '12 лет';
+  warp('loop', () => {
+    if (L < 5){ S.loop = L + 1; } else { S.phase = 'word'; }
+    save(); render();
+  }, { from: T.age, to, sub: L < 5 ? `петля ${L + 2} из 6 · +${T.letter}` : `последняя буква · ${T.letter}` });
+}
+
+/* =========================================================
+   Перемотка (VHS) — не дольше 2 секунд
+   ========================================================= */
+function rewindFx(cb, short){ warp(short ? 'start' : 'rew', cb, short ? { from: '', to: TEXTS.loops[0].age, sub: 'петля 1 из 6' } : null); }
+
+/* Прыжок по петле: часы, кольца-тоннель, смена возраста. Всё укладывается в 2 секунды. */
+let warpBusy = false;
+(function(){ const g = $('#wticks'); if (g) g.innerHTML = Array.from({length: 60}, (_, i) => `<line y1="-92" y2="${i % 5 ? -87 : -80}" stroke="${i % 5 ? 'rgba(239,233,223,.35)' : '#EFE9DF'}" stroke-width="${i % 5 ? 1 : 2}" transform="rotate(${i * 6})"/>`).join(''); })();
+function warp(mode, cb, info){
+  const w = $('#warp'), app = $('#app'), v = $('#vhs'), clock = $('#clockBtn');
+  const dur = RM ? 500 : mode === 'loop' ? 1900 : mode === 'start' ? 1500 : 1250;
+  const back = mode === 'rew';
+  warpBusy = true;
+  $('.wfrom', w).textContent = info ? info.from : '';
+  $('.wto', w).textContent = info ? info.to : '';
+  $('.wsub', w).textContent = info ? info.sub : '◀◀  назад, в 7:07';
+  w.className = 'on ' + mode;
+  if (back){ v.classList.add('on'); $('.lbl', v).textContent = '◀◀ REW'; document.body.classList.add('rew'); sfx.rew(); }
+  else sfx.warp();
+  app.classList.remove('warp-in'); app.classList.add('warp-out');
+  let sec = back ? 7 * 3600 + 7 * 60 + 40 : 7 * 3600 + 6 * 60;
+  const code = $('.wcode', w), fmt = (x) => [Math.floor(x / 3600), Math.floor(x / 60) % 60, x % 60].map(n => String(n).padStart(2, '0')).join(':');
+  const iv = setInterval(() => {
+    sec += back ? -(7 + Math.floor(Math.random() * 9)) : 23 + Math.floor(Math.random() * 30);
+    code.textContent = fmt(Math.max(0, sec));
+    clock.textContent = back ? `7:0${Math.max(7, Math.floor(sec / 60) % 60)}` : `${6 + Math.floor(Math.random() * 2)}:${String(Math.floor(Math.random() * 60)).padStart(2, '0')}`;
+  }, 60);
+  setTimeout(() => w.classList.add('flip'), dur * .45);
+  setTimeout(() => { cb && cb(); app.classList.remove('warp-out'); app.classList.add('hold'); }, dur * .62);
+  setTimeout(() => {
+    clearInterval(iv); code.textContent = '07:07:00';
+    w.classList.add('out'); v.classList.remove('on'); document.body.classList.remove('rew');
+    app.classList.remove('hold'); app.classList.add('warp-in'); setBar();
+    setTimeout(() => { w.className = ''; app.classList.remove('warp-in'); warpBusy = false; }, 650);
+  }, dur);
+}
+
+/* =========================================================
+   Головоломки
+   ========================================================= */
+const SHAPES = {
+  cube: '<rect x="-17" y="-17" width="34" height="34" rx="3"/>',
+  brick: '<rect x="-27" y="-11" width="54" height="22" rx="3"/>',
+  tri: '<polygon points="0,-21 22,16 -22,16"/>',
+  star: `<path d="${starPath(0,0,24,10)}"/>`,
+  moon: '<path d="M6,-22 A22,22 0 1,0 6,22 A17,17 0 1,1 6,-22Z"/>'
+};
+const SHAPE_COL = { cube:'#E8603F', brick:'#2E8FC4', tri:'#5DB36A', star:'#F2C230', moon:'#E28C3A' };
+const ROT = { cube: 45, brick: 62, tri: 180, star: 19, moon: 140 };
+const shapeSVG = (k, fill, rot = 0) => `<svg viewBox="-32 -32 64 64"><g transform="rotate(${rot})" fill="${fill}">${SHAPES[k]}</g></svg>`;
+
+const MEM_I = (d) => `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const MEM_ICONS = {
+  cake: MEM_I('<path d="M6 27h20M8 27V17h16v10M8 21c2.7 1.5 5.3 1.5 8 0s5.3-1.5 8 0M16 17v-4M16 8.5c1 1.2 1 2.6 0 3.2-1-.6-1-2 0-3.2z"/>'),
+  balloon: MEM_I('<path d="M16 4c4.5 0 8 3.6 8 8.4 0 5-4 8.6-8 8.6s-8-3.6-8-8.6C8 7.6 11.5 4 16 4z"/><path d="M14.5 21h3l-1.5 2zM16 23c-2 2.5 2 3.5 0 6"/>'),
+  moon: MEM_I('<path d="M21 5.5A11 11 0 1 0 26.5 21 9 9 0 0 1 21 5.5z"/>'),
+  key: MEM_I('<circle cx="10" cy="16" r="5"/><path d="M15 16h12M23 16v4M27 16v3"/>'),
+  note: MEM_I('<circle cx="10" cy="23" r="3.5"/><circle cx="23" cy="20" r="3.5"/><path d="M13.5 23V8l13-3v15M13.5 12l13-3"/>'),
+  star: MEM_I('<path d="M16 4l3.5 7.6 8.2.9-6.1 5.6 1.7 8.1L16 22.1l-7.3 4.1 1.7-8.1-6.1-5.6 8.2-.9z"/>')
+};
+const PUZ = {
+  /* 3 года: силуэты */
+  '0a'(api, el){
+    const toys = shuffle(Object.keys(SHAPES)), slots = shuffle(Object.keys(SHAPES));
+    const placed = {}; let sel = null;
+    const draw = () => {
+      el.innerHTML = `<div class="shapes">${toys.map(k => `<button data-t="${k}" class="${sel === k ? 'sel' : ''} ${placed[k] ? 'used' : ''}" ${placed[k] ? 'disabled' : ''} aria-label="игрушка">${shapeSVG(k, SHAPE_COL[k])}</button>`).join('')}</div>
+        <div class="slots">${slots.map(k => `<button data-s="${k}" aria-label="силуэт">${placed[k] ? shapeSVG(k, SHAPE_COL[k], ROT[k]) : shapeSVG(k, '#7C6B55', ROT[k])}</button>`).join('')}</div>`;
+      el.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { sel = b.dataset.t; sfx.click(); draw(); });
+      el.querySelectorAll('[data-s]').forEach(b => b.onclick = () => {
+        const s = b.dataset.s; if (placed[s]) return;
+        if (!sel){ api.fb('Сначала выбери игрушку сверху.'); return; }
+        if (sel !== s) return api.fail(TEXTS.puzzles['0a'].bad);
+        placed[s] = true; sel = null; sfx.good(); draw();
+        if (Object.keys(placed).length === 5) setTimeout(() => api.win(), 400);
+      });
+    };
+    draw();
+    api.solveAll = () => { toys.forEach(k => placed[k] = true); draw(); };
+  },
+
+  /* 5 лет: пары */
+  '1a'(api, el){
+    const icons = Object.keys(MEM_ICONS);
+    const cards = shuffle([...icons, ...icons].map((v, i) => ({ v, i, open: false, gone: false })));
+    const limit = 14 + 2 * api.err();
+    let moves = 0, first = null, lock = false;
+    const draw = () => {
+      el.innerHTML = `<div class="legend">Ходов: ${moves} из ${limit}</div><div class="mem">${cards.map((c, k) => `<button class="card ${c.open ? 'open' : ''} ${c.gone ? 'gone' : ''}" data-k="${k}" aria-label="карточка">${c.open || c.gone ? MEM_ICONS[c.v] : ''}</button>`).join('')}</div>`;
+      el.querySelectorAll('.card').forEach(b => b.onclick = () => flip(+b.dataset.k));
+    };
+    const flip = (k) => {
+      const c = cards[k]; if (lock || c.open || c.gone) return;
+      c.open = true; sfx.click();
+      if (first === null){ first = k; draw(); return; }
+      moves++; const a = cards[first]; first = null;
+      if (a.v === c.v){ a.gone = c.gone = true; a.open = c.open = false; draw(); sfx.good();
+        if (cards.every(x => x.gone)) return setTimeout(() => api.win(), 400);
+      } else { draw(); lock = true; setTimeout(() => { a.open = c.open = false; lock = false; draw();
+        if (moves >= limit) api.fail(TEXTS.puzzles['1a'].bad); }, 750); return; }
+      if (moves >= limit && !cards.every(x => x.gone)) api.fail(TEXTS.puzzles['1a'].bad);
+    };
+    draw();
+    api.peek = cards;
+  },
+
+  /* 5 лет: 5 отличий */
+  '1b'(api, el){
+    const D = [ { x:160, y:34, r:17 }, { x:96, y:52, r:15 }, { x:28, y:90, r:16 }, { x:58, y:36, r:16 }, { x:100, y:133, r:20 } ];
+    const found = new Set(); let miss = 0;
+    const pic = (v) => `<svg viewBox="0 0 200 150" data-v="${v}">
+      <rect width="200" height="110" fill="#F3C98A"/><rect y="110" width="200" height="40" fill="#D99A5E"/>
+      <rect x="128" y="12" width="56" height="50" fill="#A6D7EE" stroke="#fff" stroke-width="4"/>
+      ${v === 0 ? '<circle cx="160" cy="34" r="9" fill="#F2C230"/>' : ''}
+      <rect x="40" y="18" width="36" height="30" fill="#fff" stroke="#8C6A4C" stroke-width="3"/>
+      ${v === 0 ? '<path d="M45,44 L58,26 L71,44Z" fill="#5DB36A"/>' : '<circle cx="58" cy="34" r="8" fill="#2E8FC4"/>'}
+      <rect x="94" y="56" width="3" height="40" fill="#555"/><path d="M84,56 L108,56 L102,42 L90,42Z" fill="${v === 0 ? '#2E8FC4' : '#E8603F'}"/><ellipse cx="95" cy="98" rx="10" ry="3" fill="#555"/>
+      <rect x="20" y="96" width="18" height="16" fill="#C2492E"/><path d="M29,96 q-8,-12 -4,-18 M29,96 q6,-14 8,-16" stroke="#5DB36A" stroke-width="3" fill="none"/>
+      ${v === 0 ? '<circle cx="29" cy="82" r="5" fill="#E8603F"/><circle cx="29" cy="82" r="2" fill="#F2C230"/>' : ''}
+      <rect x="130" y="84" width="60" height="26" rx="5" fill="#3A86B8"/><rect x="130" y="80" width="20" height="10" rx="4" fill="#fff"/>
+      <ellipse cx="100" cy="133" rx="46" ry="10" fill="#6AAE73"/>
+      ${v === 0 ? '<path d="M62,133 L138,133 M70,128 L130,128 M70,138 L130,138" stroke="#fff" stroke-width="2"/>' : ''}
+      <g class="marks"></g></svg>`;
+    el.innerHTML = `<div class="diff">${pic(0)}${pic(1)}</div><div class="legend" id="dcount">Найдено: 0 из 5</div>`;
+    const mark = () => { el.querySelectorAll('.marks').forEach(g => g.innerHTML = [...found].map(i => `<circle cx="${D[i].x}" cy="${D[i].y}" r="${D[i].r}" fill="none" stroke="#D9573B" stroke-width="3"/>`).join('')); $('#dcount').textContent = `Найдено: ${found.size} из 5`; };
+    el.querySelectorAll('svg').forEach(svg => svg.addEventListener('click', (e) => {
+      const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+      const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+      const hit = D.findIndex(d => Math.hypot(d.x - p.x, d.y - p.y) <= d.r + 4);
+      if (hit >= 0){ if (!found.has(hit)){ found.add(hit); sfx.good(); mark(); if (found.size === 5) setTimeout(() => api.win(), 500); } }
+      else { miss++; sfx.bad(); api.fb(`Мимо. Промахов: ${miss} из 3.`, 'bad'); if (miss >= 3) api.fail(TEXTS.puzzles['1b'].bad); }
+    }));
+    api.D = D;
+  },
+
+  /* 7 лет: шифр */
+  '2a'(api, el){
+    el.innerHTML = `<div style="text-align:center;font:800 30px ui-monospace,Menlo,monospace;letter-spacing:.06em;margin:6px 0 12px">20 · 16 · 18 · 20</div>
+      <input id="ans" autocomplete="off" autocapitalize="characters" maxlength="12" placeholder="Слово" style="width:100%;font:700 22px system-ui;padding:12px 14px;border-radius:12px;border:2px solid #C9BBA2;text-transform:uppercase;background:#fff;color:#27303A">
+      <button class="big" id="chk">Проверить</button>`;
+    const go = () => { const v = $('#ans').value.trim().toUpperCase().replace(/Ё/g,'Е'); if (!v) return api.fb('Впиши слово.'); if (v === 'ТОРТ') api.win(); else api.fail(TEXTS.puzzles['2a'].bad); };
+    $('#chk').onclick = go; $('#ans').onkeydown = (e) => { if (e.key === 'Enter') go(); };
+  },
+
+  /* 7 лет: судоку */
+  '2b'(api, el){
+    const G = [1,0,0,4, 0,0,0,2, 0,0,4,0, 4,3,0,0], A = [1,2,3,4, 3,4,1,2, 2,1,4,3, 4,3,2,1];
+    const v = G.slice(); let sel = -1;
+    const draw = () => {
+      el.innerHTML = `<div class="sud">${v.map((n, i) => `<button class="${G[i] ? 'g' : ''} ${i === sel ? 's' : ''}" data-i="${i}" ${G[i] ? 'disabled' : ''}>${n || ''}</button>`).join('')}</div>
+        <div class="pad">${[1,2,3,4].map(n => `<button class="pbtn" data-n="${n}">${n}</button>`).join('')}<button class="pbtn" data-n="0">⌫</button></div><button class="big" id="chk">Проверить</button>`;
+      el.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { sel = +b.dataset.i; sfx.click(); draw(); });
+      el.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { if (sel < 0) return api.fb('Выбери пустую клетку.'); v[sel] = +b.dataset.n; sfx.click(); const nx = v.findIndex((x, i) => i > sel && !G[i] && !x); draw(); });
+      $('#chk').onclick = () => { if (v.includes(0)) return api.fb(TEXTS.puzzles['2b'].empty); if (v.every((n, i) => n === A[i])) api.win(); else api.fail(TEXTS.puzzles['2b'].bad); };
+    };
+    draw();
+    api.fill = (arr) => { arr.forEach((n, i) => { if (!G[i]) v[i] = n; }); draw(); };
+  },
+
+  /* 8 лет: мелодия */
+  '3a'(api, el){
+    const KEYS = [ { c:'#E0533A', f:523.25, n:'до' }, { c:'#F08A2E', f:587.33, n:'ре' }, { c:'#F2C230', f:659.25, n:'ми' }, { c:'#4FAE62', f:783.99, n:'соль' }, { c:'#2F86C8', f:880, n:'ля' } ];
+    const NAMES = ['красная','оранжевая','жёлтая','зелёная','синяя'];
+    const seq = Array.from({ length: 7 }, () => rnd(5));
+    let len = 3, pos = 0, busy = true, timers = [];
+    el.innerHTML = `<div class="legend" id="mst"></div><div class="dots" id="mdots"></div><div class="keys">${KEYS.map((k, i) => `<button class="key" style="background:${k.c}" data-k="${i}" aria-label="${NAMES[i]}">${k.n}</button>`).join('')}</div><button class="big alt" id="again">Ещё раз</button>`;
+    const P = TEXTS.puzzles['3a'];
+    const st = (t) => { $('#mst').textContent = `${P.round} ${len - 2} из 5 · ${t}`; $('#mdots').innerHTML = Array.from({ length: len }, (_, i) => `<i class="${i < pos ? 'on' : ''}"></i>`).join(''); };
+    const lit = (i, d = 380) => { const b = el.querySelector(`[data-k="${i}"]`); if (!b) return; b.classList.add('lit'); tone(KEYS[i].f, d / 1000, 'triangle', .14); timers.push(setTimeout(() => b.classList.remove('lit'), d - 60)); };
+    const play = () => { busy = true; pos = 0; st(P.listen); const gap = 650;
+      seq.slice(0, len).forEach((k, i) => timers.push(setTimeout(() => lit(k), 450 + i * gap)));
+      timers.push(setTimeout(() => { busy = false; st(P.go); }, 450 + len * gap));
+      const he = $('#hintExtra'); if (he) he.textContent = ' ' + seq.slice(0, len).map(k => NAMES[k]).join(' → ');
+    };
+    el.querySelectorAll('.key').forEach(b => b.onclick = () => {
+      if (busy) return; const k = +b.dataset.k; lit(k, 260);
+      if (k !== seq[pos]) { busy = true; return setTimeout(() => api.fail(P.bad), 300); }
+      pos++; st(P.go);
+      if (pos === len){ busy = true; if (len === 7) return setTimeout(() => api.win(), 500); len++; timers.push(setTimeout(play, 700)); }
+    });
+    $('#again').onclick = () => { if (!busy || pos === 0) { timers.forEach(clearTimeout); play(); } };
+    play();
+    api.cleanup = () => timers.forEach(clearTimeout);
+    api.seq = seq; api.state = () => ({ len, pos, busy });
+  },
+
+  /* 8 лет: весы */
+  '3b'(api, el){
+    const P = TEXTS.puzzles['3b'];
+    const light = rnd(9); const pan = Array(9).fill(0); const log = []; let picking = false;
+    const weigh = (L, R, l) => { const w = (arr) => arr.reduce((s, i) => s + (i === l ? 9 : 10), 0); const a = w(L), b = w(R); return a === b ? 0 : a < b ? -1 : 1; };
+    const cands = () => [...Array(9).keys()].filter(c => log.every(g => weigh(g.L, g.R, c) === g.res));
+    const draw = () => {
+      const left = 2 - log.length;
+      const L = pan.map((p, i) => p === 1 ? i : -1).filter(i => i >= 0), R = pan.map((p, i) => p === 2 ? i : -1).filter(i => i >= 0);
+      const last = log[log.length - 1], tilt = last ? last.res * -8 : 0;
+      el.innerHTML = `<svg viewBox="0 0 300 120" style="width:100%;max-width:360px;display:block;margin:0 auto">
+        <rect x="146" y="40" width="8" height="70" fill="#8C6A4C"/><rect x="110" y="106" width="80" height="8" rx="4" fill="#8C6A4C"/>
+        <g transform="rotate(${tilt} 150 40)"><rect x="40" y="36" width="220" height="7" rx="3" fill="#6B5240"/>
+          <path d="M40,43 L20,80 L100,80 L80,43" fill="none" stroke="#6B5240" stroke-width="1.5"/><path d="M220,43 L200,80 L280,80 L260,43" fill="none" stroke="#6B5240" stroke-width="1.5"/>
+          <path d="M14,80 L106,80 Q100,96 60,96 Q20,96 14,80Z" fill="#2E8C88"/><path d="M194,80 L286,80 Q280,96 240,96 Q200,96 194,80Z" fill="#D9573B"/>
+          <text x="60" y="76" font-size="12" text-anchor="middle" fill="#27303A">${L.map(i => i + 1).join(' ')}</text><text x="240" y="76" font-size="12" text-anchor="middle" fill="#27303A">${R.map(i => i + 1).join(' ')}</text></g>
+        <circle cx="150" cy="40" r="7" fill="#E9A23B"/></svg>
+        <div class="legend">Бирюзовая рамка — левая чаша, красная — правая.</div>
+        <div class="candies">${pan.map((p, i) => `<button class="candy ${p === 1 ? 'L' : p === 2 ? 'R' : ''} ${picking ? 'pick' : ''}" data-c="${i}"><svg viewBox="0 0 28 16" width="24" height="14"><path d="M1 3l6 5-6 5zM27 3l-6 5 6 5z" fill="currentColor" opacity=".7"/><circle cx="14" cy="8" r="6.5" fill="currentColor"/></svg><small>${i + 1}</small></button>`).join('')}</div>
+        <div class="row" style="margin-top:10px"><button class="pbtn" id="wg" ${left <= 0 ? 'disabled' : ''}>${P.weigh} (${P.left} ${left})</button><button class="pbtn" id="cl">${P.clear}</button></div>
+        <button class="big ${picking ? '' : 'alt'}" id="pk">${picking ? P.pickNow : P.pick}</button>
+        <div class="log">${log.map((g, k) => `<div>${k + 1}) ${g.L.map(i => i + 1).join(',') || '—'} vs ${g.R.map(i => i + 1).join(',') || '—'}: <b>${g.res === 0 ? P.eq : g.res < 0 ? P.lh : P.rh}</b></div>`).join('')}</div>`;
+      el.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { const i = +b.dataset.c;
+        if (picking){ const c = cands(); if (i !== light) return api.fail(P.bad); if (c.length > 1) return api.fail(P.lucky); return api.win(); }
+        pan[i] = (pan[i] + 1) % 3; sfx.click(); draw(); });
+      $('#wg').onclick = () => { const L = pan.map((p, i) => p === 1 ? i : -1).filter(i => i >= 0), R = pan.map((p, i) => p === 2 ? i : -1).filter(i => i >= 0);
+        if (!L.length && !R.length) return api.fb(P.none);
+        if (log.length >= 2) return api.fb(P.noMore);
+        log.push({ L, R, res: weigh(L, R, light) }); sfx.click(); draw(); if (log.length >= 2) api.fb(P.noMore); };
+      $('#cl').onclick = () => { pan.fill(0); draw(); };
+      $('#pk').onclick = () => { picking = !picking; draw(); };
+    };
+    draw();
+    api.light = light; api.setPan = (arr) => { arr.forEach((v, i) => pan[i] = v); draw(); };
+  },
+
+  /* 10 лет: гирлянда */
+  '4a'(api, el){
+    const P = TEXTS.puzzles['4a'];
+    const on = Array(9).fill(true);
+    const press = (a, i) => { const r = Math.floor(i / 3), c = i % 3; [[0,0],[1,0],[-1,0],[0,1],[0,-1]].forEach(([dr, dc]) => { const R = r + dr, C = c + dc; if (R >= 0 && R < 3 && C >= 0 && C < 3) a[R * 3 + C] = !a[R * 3 + C]; }); };
+    do { on.fill(true); const n = 4 + rnd(2); for (let k = 0; k < n; k++) press(on, rnd(9)); } while (on.every(x => x));
+    let moves = 0; const limit = 15;
+    const solution = () => { for (let m = 0; m < 512; m++){ const a = on.slice(); for (let i = 0; i < 9; i++) if (m >> i & 1) press(a, i); if (a.every(x => x)) return [...Array(9).keys()].filter(i => m >> i & 1); } return []; };
+    const draw = () => {
+      const tips = api.err() >= 3 ? solution() : [];
+      el.innerHTML = `<div class="legend">Нажатий: ${moves} из ${limit}</div><div class="lights">${on.map((x, i) => `<button class="lamp ${x ? 'on' : ''} ${tips.includes(i) ? 'tip' : ''}" data-i="${i}" aria-label="лампа ${i + 1}"></button>`).join('')}</div>`;
+      el.querySelectorAll('.lamp').forEach(b => b.onclick = () => { press(on, +b.dataset.i); moves++; sfx.click(); draw();
+        if (on.every(x => x)) return setTimeout(() => api.win(), 400);
+        if (moves >= limit) api.fail(P.bad); });
+    };
+    draw();
+    api.solution = solution; api.press = (i) => el.querySelector(`[data-i="${i}"]`).click();
+  },
+
+  /* 10 лет: кто съел торт */
+  '4b'(api, el){
+    const P = TEXTS.puzzles['4b'];
+    el.innerHTML = `<div class="suspects">${P.people.map(p => `<button class="suspect" data-s="${p.id}"><b>${p.name}</b><span>${p.said}</span></button>`).join('')}</div><p class="legend">Нажми на того, кто съел торт.</p>`;
+    el.querySelectorAll('.suspect').forEach(b => b.onclick = () => b.dataset.s === 'cat' ? api.win() : api.fail(P.bad));
+  },
+
+  /* 12 лет: песочные часы */
+  '5a'(api, el){
+    const P = TEXTS.puzzles['5a'];
+    const G = [ { cap: 4, top: 0 }, { cap: 7, top: 0 } ];
+    let t = 0, started = false;
+    const hg = (g) => { const tf = g.top / g.cap, bf = 1 - tf; return `<svg viewBox="0 0 60 100" width="70" height="116">
+      <rect x="4" y="2" width="52" height="6" rx="2" fill="#8C6A4C"/><rect x="4" y="92" width="52" height="6" rx="2" fill="#8C6A4C"/>
+      <path d="M10,8 L50,8 Q50,36 32,50 Q50,64 50,92 L10,92 Q10,64 28,50 Q10,36 10,8Z" fill="#EAF2F4" stroke="#8C9BA3" stroke-width="2"/>
+      <clipPath id="ct${g.cap}"><path d="M10,8 L50,8 Q50,36 32,50 L28,50 Q10,36 10,8Z"/></clipPath><clipPath id="cb${g.cap}"><path d="M28,50 L32,50 Q50,64 50,92 L10,92 Q10,64 28,50Z"/></clipPath>
+      <rect x="0" y="${50 - 42 * tf}" width="60" height="${42 * tf}" fill="#E2B263" clip-path="url(#ct${g.cap})"/>
+      <rect x="0" y="${92 - 42 * bf}" width="60" height="${42 * bf}" fill="#E2B263" clip-path="url(#cb${g.cap})"/>
+      ${g.top > 0 && started ? '<rect x="29" y="48" width="2" height="40" fill="#E2B263"/>' : ''}</svg>`; };
+    const draw = () => {
+      el.innerHTML = `<div class="tline">${P.passed}: ${t} ${P.min}</div><div class="glass">${G.map(g => `<figure>${hg(g)}<figcaption>${g.cap} ${P.min} · сверху ${g.top}</figcaption></figure>`).join('')}</div>
+      <div class="row"><button class="pbtn" id="f4">${P.flip4}</button><button class="pbtn" id="f7">${P.flip7}</button></div><button class="big" id="wt">${P.wait}</button>`;
+      $('#f4').onclick = () => flip(0); $('#f7').onclick = () => flip(1); $('#wt').onclick = wait;
+    };
+    const flip = (i) => { G[i].top = G[i].cap - G[i].top; sfx.click(); draw(); };
+    const wait = () => {
+      const run = G.filter(g => g.top > 0);
+      if (!run.length) return api.fb(P.idle);
+      started = true;
+      const d = Math.min(...run.map(g => g.top));
+      t += d; run.forEach(g => g.top -= d); sfx.click(); draw();
+      if (t === 9) return setTimeout(() => api.win(), 500);
+      if (t > 9) return setTimeout(() => api.fail(P.over(t)), 400);
+      api.fb(`${run.filter(g => g.top === 0).map(g => g.cap + '-минутные').join(' и ')} досыпались.`);
+    };
+    draw();
+    api.flip = flip; api.wait = wait; api.t = () => t;
+  },
+
+  /* 12 лет: замок */
+  '5b'(api, el){
+    const P = TEXTS.puzzles['5b'];
+    const d = [0, 0, 0];
+    const draw = () => {
+      el.innerHTML = `<div class="lock">${d.map((n, i) => `<div class="wheel"><button data-u="${i}" aria-label="больше">▲</button><output>${n}</output><button data-d="${i}" aria-label="меньше">▼</button></div>`).join('')}</div>
+        <button class="big" id="op">${P.open}</button><button class="big alt" id="alb">${P.album}</button><div id="albumBox"></div>`;
+      el.querySelectorAll('[data-u]').forEach(b => b.onclick = () => { d[+b.dataset.u] = (d[+b.dataset.u] + 1) % 10; sfx.click(); draw(); });
+      el.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { d[+b.dataset.d] = (d[+b.dataset.d] + 9) % 10; sfx.click(); draw(); });
+      $('#op').onclick = () => d.join('') === '437' ? api.win() : api.fail(P.bad);
+      $('#alb').onclick = () => { const box = $('#albumBox'); box.innerHTML = box.innerHTML ? '' : `<p class="legend">${P.tapZoom}</p><div class="album">${[0,1,2,3,4].map(i => `<figure data-z="${i}">${roomSVG(i, 'photo')}<figcaption>${P.photo(TEXTS.loops[i].age)}</figcaption></figure>`).join('')}</div>`;
+        box.querySelectorAll('[data-z]').forEach(f => f.onclick = () => zoom(+f.dataset.z)); };
+    };
+    draw();
+    api.set = (arr) => { arr.forEach((n, i) => d[i] = n); draw(); };
+  }
+};
+function zoom(i){
+  const z = document.createElement('div'); z.className = 'zoom';
+  z.innerHTML = `${roomSVG(i, 'photo')}<p>${esc(TEXTS.puzzles['5b'].photo(TEXTS.loops[i].age))} · нажми, чтобы закрыть</p>`;
+  z.onclick = () => z.remove(); document.body.appendChild(z);
+}
+
+/* 3 года, б: поиск вещи прямо в комнате */
+function startFind(){
+  const P = TEXTS.puzzles['0b'];
+  $('#scene').classList.add('finding');
+  $('#say').innerHTML = `<b>${esc(P.title)}.</b> ${esc(P.rule)}${hintBlock('0b').replace(/class="hint"/g, 'class="hint" style="margin-top:8px"')}`;
+  const bb = $('#broBtn'); if (bb) bb.onclick = () => brother('0b');
+  $('#scene').scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'center' });
+  findMode = (what) => {
+    if (what === 'diary'){ findMode = null; return solve('0b'); }
+    fail('0b', P.items[what]);
+  };
+}
+
+/* =========================================================
+   Финал 13: слово
+   ========================================================= */
+function renderWord(){
+  const P = TEXTS.puzzles.w;
+  const letters = shuffle(TEXTS.loops.map((l, i) => ({ ch: l.letter, i })));
+  let picked = [];
+  screen.innerHTML = `<div class="scene" id="scene">${roomSVG(5)}</div><div class="say">${esc(P.rule)}</div>
+    <div class="banner"><h2 style="font-size:20px;margin-bottom:6px">${esc(P.title)}</h2><div class="word" id="wslots"></div><div class="pool" id="wpool"></div><div class="fb" id="fb"></div><div id="hints">${hintBlock('w')}</div></div>
+    <div class="cats">${S.cats.some(x => x) ? esc(TEXTS.catsLine(S.cats.reduce((a,b)=>a+b,0))) : ''}</div>`;
+  bindScene();
+  const draw = () => {
+    $('#wslots').innerHTML = Array.from({ length: 6 }, (_, k) => picked[k] ? `<button class="tile" data-k="${k}">${picked[k].ch}</button>` : `<span class="tile empty"></span>`).join('');
+    $('#wpool').innerHTML = letters.map((l, k) => `<button data-p="${k}" ${picked.includes(l) ? 'disabled' : ''}>${l.ch}</button>`).join('');
+    $('#wpool').querySelectorAll('[data-p]').forEach(b => b.onclick = () => { picked.push(letters[+b.dataset.p]); sfx.click(); draw(); check(); });
+    $('#wslots').querySelectorAll('[data-k]').forEach(b => b.onclick = () => { picked.splice(+b.dataset.k, 1); draw(); });
+  };
+  const check = () => {
+    if (picked.length < 6) return;
+    const w = picked.map(l => l.ch).join('');
+    if (w === 'СЕСТРА') return solveWord();
+    S.err.w = (S.err.w || 0) + 1; S.resets++; save(); sfx.bad();
+    rewindFx(() => { renderWord(); toast(P.bad + ' ' + TEXTS.rewind, 3000); });
+  };
+  draw();
+  const bb = $('#broBtn'); if (bb) bb.onclick = () => brother('w');
+}
+function solveWord(){
+  S.solved.w = true; S.phase = 'false'; S.falseT = 0; save(); sfx.win();
+  toast(TEXTS.puzzles.w.win);
+  setTimeout(render, 900);
+}
+
+/* =========================================================
+   Финал 14: ложный финал, часы
+   ========================================================= */
+let finalTimers = [];
+function stopFinalTimers(){ finalTimers.forEach(clearTimeout); finalTimers = []; const c = $('.confetti'); if (c) c.remove(); }
+function renderFalse(){
+  const F = TEXTS.falseFinal;
+  screen.innerHTML = `<div class="scene" id="scene">${roomSVG(5)}</div>
+    <div class="banner"><h2>${esc(F.title)}</h2><p style="margin:6px 0 0">${esc(F.sub)}</p></div>
+    <div class="say" id="say">${esc(F.note)}</div><div id="hints"></div>`;
+  bindScene();
+  const conf = document.createElement('div'); conf.className = 'confetti';
+  const cols = ['#E9A23B','#2E8C88','#D9573B','#F2C230','#4FAE62','#2F86C8','#FFF8EC'];
+  conf.innerHTML = Array.from({ length: 70 }, () => `<i style="left:${Math.random() * 100}%;background:${cols[rnd(cols.length)]};animation-delay:${(Math.random() * .8).toFixed(2)}s;${RM ? `top:${Math.random() * 80}%;` : ''}transform:rotate(${rnd(180)}deg)"></i>`).join('');
+  document.body.appendChild(conf);
+  sfx.win();
+  finalTimers.push(setTimeout(() => conf.classList.add('freeze'), RM ? 10 : 1500));
+  const P = TEXTS.puzzles.f;
+  const showHints = () => {
+    const sec = S.falseT;
+    let h = '';
+    if (sec >= 20) h += `<div class="hint"><b>${TEXTS.hintTitle}:</b> ${esc(P.hint1)}</div>`;
+    if (sec >= 40) h += `<div class="hint"><b>${TEXTS.hint2Title}:</b> ${esc(P.hint2)}</div>`;
+    if (sec >= 60) h += `<button class="big bro" id="broBtn">${TEXTS.callBrother}</button>`;
+    const box = $('#hints'); if (box && box.dataset.k !== String(h.length)){ box.innerHTML = h; box.dataset.k = h.length; const bb = $('#broBtn'); if (bb) bb.onclick = () => brother('f'); if (sec === 20) toast(P.hint1); }
+  };
+  const tick = () => { if (S.phase !== 'false') return; if (!document.hidden) S.falseT++; save(); showHints(); finalTimers.push(setTimeout(tick, 1000)); };
+  showHints(); finalTimers.push(setTimeout(tick, 1000));
+}
+$('#clockBtn').onclick = () => {
+  sfx.click();
+  if (S.phase !== 'false'){ toast(S.done ? 'Время идёт. Наконец-то.' : TEXTS.clockLocked); return; }
+  const P = TEXTS.puzzles.f;
+  let m = 7;
+  const face = () => { const ma = m * 6, ha = 7 * 30 + m * .5; return `<svg class="cface" viewBox="0 0 200 200"><circle cx="100" cy="100" r="92" fill="#FFF8EC" stroke="#27303A" stroke-width="6"/>${Array.from({length: 12}, (_, k) => { const a = k * 30 * Math.PI / 180; return `<line x1="${100 + 78 * Math.sin(a)}" y1="${100 - 78 * Math.cos(a)}" x2="${100 + 88 * Math.sin(a)}" y2="${100 - 88 * Math.cos(a)}" stroke="#27303A" stroke-width="4"/>`; }).join('')}
+    <line x1="100" y1="100" x2="${100 + 46 * Math.sin(ha * Math.PI / 180)}" y2="${100 - 46 * Math.cos(ha * Math.PI / 180)}" stroke="#27303A" stroke-width="8" stroke-linecap="round"/>
+    <line x1="100" y1="100" x2="${100 + 74 * Math.sin(ma * Math.PI / 180)}" y2="${100 - 74 * Math.cos(ma * Math.PI / 180)}" stroke="#D9573B" stroke-width="5" stroke-linecap="round"/><circle cx="100" cy="100" r="7" fill="#27303A"/></svg>
+    <div class="tline">7:${String(m).padStart(2, '0')}</div>`; };
+  modal(`<h3>${esc(P.title)}</h3><div id="cf">${face()}</div><div class="row"><button class="pbtn" id="cm">${P.minus}</button><button class="pbtn" id="cp">${P.plus}</button></div><button class="big" id="cok">${P.ok}</button><div class="fb" id="cfb"></div>`, () => {
+    $('#cm').onclick = () => { m = Math.max(0, m - 1); $('#cf').innerHTML = face(); sfx.click(); };
+    $('#cp').onclick = () => { m = Math.min(59, m + 1); $('#cf').innerHTML = face(); sfx.click(); };
+    $('#cok').onclick = () => { if (m === 8){ closeModal(); breakLoop(); } else { $('#cfb').textContent = P.notYet; $('#cfb').className = 'fb bad'; sfx.bad(); } };
+  });
+};
+function breakLoop(){
+  S.solved.f = true; S.done = true; S.phase = 'end'; save(); sfx.win();
+  stopFinalTimers(); render();
+}
+
+/* =========================================================
+   Настоящий финал
+   ========================================================= */
+function shareMsg(){ return TEXTS.shareText(fmtTime(S.elapsed), S.resets, S.cats.reduce((a, b) => a + b, 0)); }
+function renderEnd(){
+  const E = TEXTS.ending, k = S.cats.reduce((a, b) => a + b, 0);
+  const url = `https://t.me/${TEXTS.telegramUser}?text=` + encodeURIComponent(shareMsg());
+  screen.innerHTML = `<div class="scene" id="scene">${roomSVG(5, 'dawn')}</div>
+   <div class="say">${esc(E.dawn)}</div>
+   <article class="letter"><h2>${esc(E.letterTitle(sisName()))}</h2>${E.letter.map(p => `<p>${esc(p)}</p>`).join('')}<p class="sign">${esc(E.sign)}</p></article>
+   <div class="stats"><div><b>${fmtTime(S.elapsed)}</b>${E.stTime}</div><div><b>${S.resets}</b>${E.stResets}</div><div><b>${k}/6</b>${E.stCats}</div></div>
+   <a class="big" id="share" href="${url}" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;display:block;line-height:30px;padding-top:12px">${E.share} →</a>
+   <button class="small copy" id="copy">${E.copy}</button>
+   ${k === 6 ? `<button class="big alt" id="catBtn">${E.catBtn}</button><div class="catscene" id="catScene"></div>` : ''}`;
+  setBar();
+  requestAnimationFrame(() => setTimeout(() => { const v = $('#dawnVeil'); if (v) v.style.opacity = 0; const s = $('#sun'); if (s) s.style.transform = 'translateY(-26px)'; }, 120));
+  $('#copy').onclick = () => copyText(shareMsg());
+  const cb = $('#catBtn'); if (cb) cb.onclick = () => { cb.remove(); $('#catScene').innerHTML = TEXTS.catScene.map((l, i) => `<div class="line" style="animation-delay:${i * .9}s">${esc(l)}</div>`).join(''); };
+}
+function copyText(t){
+  const ok = () => toast(TEXTS.ending.copied);
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, () => fallback());
+  else fallback();
+  function fallback(){ const ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); ok(); } catch(e){ toast(t); } ta.remove(); }
+}
+
+/* =========================================================
+   Тост, модалка, меню, звук
+   ========================================================= */
+let toastT;
+function toast(msg, ms = 2400){ const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms); }
+function modal(html, bind){ $('#modalRoot').innerHTML = `<div class="modal" id="modal"><div class="box">${html}</div></div>`; $('#modal').onclick = (e) => { if (e.target.id === 'modal') closeModal(); }; bind && bind(); }
+function closeModal(){ $('#modalRoot').innerHTML = ''; }
+$('#menuBtn').onclick = () => {
+  const M = TEXTS.menu;
+  modal(`<h3>${M.title}</h3><button class="big ghost" style="color:var(--ink);border-color:#C9BBA2" id="mr">${M.restart}</button><button class="big" id="mc">${M.close}</button>`, () => {
+    $('#mc').onclick = closeModal;
+    $('#mr').onclick = () => modal(`<h3>${M.restart}</h3><p>${M.restartQ}</p><button class="big" id="my">${M.yes}</button><button class="big alt" id="mn">${M.no}</button>`, () => {
+      $('#mn').onclick = closeModal;
+      $('#my').onclick = () => { const snd = S.sound; S = fresh(); S.sound = snd; save(); closeModal(); render(); };
+    });
+  });
+};
+$('#soundBtn').onclick = () => { S.sound = !S.sound; save(); setBar(); toast(S.sound ? TEXTS.soundOn : TEXTS.soundOff); if (S.sound) sfx.good(); };
+
+/* старт */
+if (S.phase === 'intro' && (S.elapsed > 0 || Object.keys(S.solved).length)) S.phase = 'room';
+render();
+if (S.phase !== 'intro' && S.phase !== 'end') toast(TEXTS.intro.cont + ': ' + (S.phase === 'room' ? TEXTS.loops[S.loop].age : 'финал'));
+window.__g = { get S(){ return S; }, get api(){ return curApi; }, openPuzzle, PUZ };
+</script>
+</body>
+</html>
